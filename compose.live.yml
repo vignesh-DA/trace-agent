@@ -1,0 +1,8 @@
+services:
+  gateway:
+    networks:
+      - gateway_net
+      - target_net
+      - connector_net
+networks:
+  connector_net: {}

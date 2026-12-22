@@ -1,0 +1,11 @@
+CREATE EXTENSION vector;
+CREATE TABLE embedding_meta(id boolean PRIMARY KEY CHECK(id), dimensions int NOT NULL);
+INSERT INTO embedding_meta VALUES(true,1536);
+CREATE TABLE incidents(id text PRIMARY KEY, version int NOT NULL DEFAULT 1,status text NOT NULL DEFAULT 'RUNNING');
+CREATE TABLE evidence_items(incident_id text REFERENCES incidents, evidence_id text PRIMARY KEY, item jsonb NOT NULL);
+CREATE FUNCTION deny_edit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'immutable ledger'; END $$;
+CREATE TRIGGER immutable BEFORE UPDATE OR DELETE OR TRUNCATE ON evidence_items FOR EACH STATEMENT EXECUTE FUNCTION deny_edit();
+CREATE TABLE causal_edges(incident_id text REFERENCES incidents, version int, edge jsonb);
+CREATE TABLE packages(incident_id text REFERENCES incidents,version int,package jsonb,markdown text, PRIMARY KEY(incident_id,version));
+CREATE TABLE episodic_memories(namespace text, incident_id text REFERENCES incidents, summary text NOT NULL, embedding vector(1536), search tsvector GENERATED ALWAYS AS (to_tsvector('english',summary)) STORED, PRIMARY KEY(namespace,incident_id));
+CREATE TABLE telemetry_events(id bigserial PRIMARY KEY,incident_id text REFERENCES incidents,event jsonb NOT NULL);

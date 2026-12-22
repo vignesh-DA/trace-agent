@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+body{background:#f7f9fc;color:#172941;font:15px/1.55 Arial,sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:0 4% 40px}
+header,section,aside{background:white;border:1px solid #dde5ed}
+header .wrap{padding-block:17px}
+strong{font-size:22px;letter-spacing:3px}strong span{background:#087c76;color:white;padding:3px 7px;border-radius:9px}
+.safe,.badge,.chosen{color:#006d65;background:#e5f6f2}
+.safe,button,a,input,textarea{padding:10px 15px;border-radius:7px;font-weight:600}
+button:hover,a:hover{background:#ebeff6}button:disabled{opacity:.6}
+input,textarea,.outline{border:1px solid #ccd8e4;background:white}
+input{width:145px;margin-right:8px}textarea{width:100%;margin:16px 0}
+.primary{background:#087b74;color:white}.primary:hover{background:#065b57}
+h1,h2,h3{font-weight:650;letter-spacing:-.035em}h1{font-size:32px}h2{font-size:20px;margin:5px 0 15px}h3{font-size:21px}
+nav{border-bottom:1px solid #dbe2eb;display:flex;overflow:auto;white-space:nowrap;color:#52647b}nav button{border-radius:0;padding:14px 20px}.active{color:#00766e;border-bottom:3px solid}
+section{padding:24px;border-radius:13px;box-shadow:0 2px 4px #152e4605}
+.hero{border-top:3px solid #008477}.hero h2{font-size:26px}
+small,em{font:600 11px monospace;letter-spacing:.075em;color:#627592}em{font-size:10px}
+.case{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;padding:12px 8px}
+.badge,a{font:600 12px monospace;padding:6px 8px;margin:4px;color:#046962}
+.line{padding:10px 0;border-top:1px solid #eaf0f4;overflow-wrap:anywhere}
+p{margin:12px 0;color:#53667c}aside{position:fixed;right:0;top:0;height:100%;width:min(460px,100%);box-shadow:-12px 0 50px #1233;padding:28px;z-index:50;overflow:auto;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fb;padding:14px;margin:20px 0;font-size:13px}
+@media(max-width:700px){header small{display:none}section{padding:14px}nav button{padding:10px}input{width:120px}}

@@ -1,0 +1,117 @@
+name: incident-trace
+x-db: &db
+  test: ["CMD","pg_isready","-h","127.0.0.1","-U","postgres"]
+  interval: 2s
+  retries: 30
+x-python: &python
+  build: {context: ., target: app}
+  user: "10001:10001"
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+services:
+  trace-db:
+    image: pgvector/pgvector:pg16
+    entrypoint: [sh,/start.sh,/trace]
+    healthcheck: *db
+    networks: [ledger_net]
+    volumes: [trace:/trace, ledger:/var/lib/postgresql/data, ./db/start.sh:/start.sh:ro, ./db/trace_init.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+  sim-db:
+    image: postgres:16-alpine
+    entrypoint: [sh,/start.sh,/sim,/reader]
+    healthcheck: *db
+    networks: [target_net,sim_control_net]
+    volumes: [sim:/sim, reader:/reader, target:/var/lib/postgresql/data, ./db/start.sh:/start.sh:ro, ./db/sim_init.sql:/docker-entrypoint-initdb.d/init.sql:ro]
+  simulator:
+    <<: *python
+    build: {context: ., target: simulator}
+    networks: [sim_control_net]
+    depends_on: {sim-db: {condition: service_healthy}}
+    volumes: [sim:/sim:ro]
+    command: python -m src.simulator.cli
+  evidence-store:
+    <<: *python
+    build: {context: ., target: ledger}
+    environment:
+      MEMORY_NAMESPACE: ${MEMORY_NAMESPACE:-demo}
+    networks: [ledger_net,gateway_net]
+    depends_on: {trace-db: {condition: service_healthy}}
+    volumes: [trace:/trace:ro]
+    command: uvicorn src.core.bridge:app --host 0.0.0.0 --port 8020 --no-access-log
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8020/health')"]
+      interval: 5s
+      retries: 15
+  gateway:
+    <<: *python
+    environment:
+      TRACE_TELEMETRY_URL: ${TRACE_TELEMETRY_URL:-}
+      TRACE_TELEMETRY_TOKEN: ${TRACE_TELEMETRY_TOKEN:-}
+      GITHUB_ENABLED: ${GITHUB_ENABLED:-false}
+      GITHUB_REPOSITORY: ${GITHUB_REPOSITORY:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GCP_HEALTH_ENABLED: ${GCP_HEALTH_ENABLED:-false}
+    networks: [gateway_net,target_net]
+    depends_on: {simulator: {condition: service_completed_successfully}, evidence-store: {condition: service_healthy}}
+    volumes: [reader:/reader:ro, broker:/run/broker, audit:/audit]
+    command: python -m src.gateway.main
+  sandbox:
+    <<: *python
+    network_mode: none
+    read_only: true
+    mem_limit: 384m
+    cpus: 0.5
+    pids_limit: 48
+    tmpfs: ["/tmp:size=16m,noexec"]
+    volumes: [broker:/run/broker:ro, execution:/run/sandbox]
+    command: python -m src.sandbox.server
+  api:
+    <<: *python
+    build: {context: ., target: api}
+    environment:
+      LANGGRAPH_STRICT_MSGPACK: "true"
+      TRACE_REQUIRE_AUTH: ${TRACE_REQUIRE_AUTH:-false}
+      TRACE_INTAKE_TOKEN: ${TRACE_INTAKE_TOKEN:-}
+      TRACE_REVIEW_TOKEN: ${TRACE_REVIEW_TOKEN:-}
+      TRACE_READ_TOKEN: ${TRACE_READ_TOKEN:-}
+      TRACE_MODELS: "1"
+      OFFLINE_MOCK_LLM: ${OFFLINE_MOCK_LLM:-true}
+      CHALLENGER_MODEL: ${CHALLENGER_MODEL:-}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-gemini/gemini-embedding-2}
+      MAX_INVESTIGATION_ITERATIONS: ${MAX_INVESTIGATION_ITERATIONS:-8}
+      MAX_TOOL_CALLS: ${MAX_TOOL_CALLS:-30}
+      MAX_CODE_EXECUTIONS: ${MAX_CODE_EXECUTIONS:-6}
+      MAX_INVESTIGATION_SECONDS: ${MAX_INVESTIGATION_SECONDS:-90}
+      MAX_LLM_TOKENS: ${MAX_LLM_TOKENS:-30000}
+      MAX_CHALLENGE_ATTEMPTS: ${MAX_CHALLENGE_ATTEMPTS:-2}
+      EXECUTION_MODE: ${EXECUTION_MODE:-direct_tools}
+      MEMORY_NAMESPACE: ${MEMORY_NAMESPACE:-demo}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      LLM_MODEL: ${LLM_MODEL:-gemini/gemini-3.8-flash}
+    depends_on: {trace-db: {condition: service_healthy}, gateway: {condition: service_started}, sandbox: {condition: service_started}}
+    networks: [frontend_net,ledger_net,gateway_net]
+    volumes: [trace:/trace:ro, execution:/run/sandbox:ro, ./evals/eval_report.json:/trace-app/evals/eval_report.json:ro]
+    ports: ["127.0.0.1:8000:8000"]
+    command: uvicorn src.api.main:app --host 0.0.0.0
+  web:
+    build: ./web
+    networks: [frontend_net]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+networks:
+  frontend_net: {}
+  ledger_net: {internal: true}
+  gateway_net: {internal: true}
+  target_net: {internal: true}
+  sim_control_net: {internal: true}
+volumes:
+  trace: {}
+  sim: {}
+  reader: {}
+  ledger: {}
+  target: {}
+  audit: {}
+  broker: {}
+  execution: {}
