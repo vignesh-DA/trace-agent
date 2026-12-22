@@ -1,0 +1,137 @@
+[
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "metrics_alerts",
+    "status": "OK",
+    "call": "a3f9aace08eb45e2bd625660b6c299bf",
+    "citations": [
+      "EV-e0c56d60f8934cb6891adc6361672288",
+      "EV-60e7776bd52c46dfbc76692ae8cbc5c1",
+      "EV-385b72074d054b93881905a2f195ec81"
+    ]
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "logs",
+    "status": "OK",
+    "call": "e0b423d14b9a4d1eb060da379482cd5a",
+    "citations": [
+      "EV-20d6cd3969cf45fc81a579d39093d4b3"
+    ]
+  },
+  {
+    "stage": "Triage",
+    "version": 1,
+    "decision": "ACTIVE",
+    "samples": [
+      0.0,
+      14.0,
+      29.0
+    ],
+    "duplicate_of": null
+  },
+  {
+    "stage": "Diagnostic skills",
+    "version": 1,
+    "skills": [
+      "api-quota-dep"
+    ]
+  },
+  {
+    "stage": "Model",
+    "version": "mock-v1",
+    "prompt_hash": "ab60e33fce300150cac9e801190629ff994fce58bf94c15ef9206d9f0c594de5",
+    "finish": "stop",
+    "selected": "code_config",
+    "provider": "offline_mock",
+    "model": "openai/gpt-4o-mini",
+    "tokens": 30
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "code_config",
+    "status": "OK",
+    "call": "48891b8ccefb46ddbe585884155753cc",
+    "citations": [
+      "EV-7e5851ffedc940b1bb520b95f94cd5dd",
+      "EV-d6dd2207c22749d1a5550f8e158c3a5e"
+    ]
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "data_schema",
+    "status": "NO_DATA",
+    "call": "85e721206e6b4d5c9ebde5f0afeae3fc",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "iam_network",
+    "status": "NO_DATA",
+    "call": "c1a84f5b349645cbba6b3fcd1c69de40",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "pipelines_storage",
+    "status": "NO_DATA",
+    "call": "d9657dea2b0649e1b6e227eda8647aad",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "history_docs",
+    "status": "OK",
+    "call": "395eca059b0a4813a858478f23111c18",
+    "citations": [
+      "EV-243dfc4bdba84ddc953eb977cbf186a9"
+    ]
+  },
+  {
+    "stage": "Tier A",
+    "version": 1,
+    "integrity": true,
+    "onset": "EV-60e7776bd52c46dfbc76692ae8cbc5c1"
+  },
+  {
+    "stage": "Tier B",
+    "version": 1,
+    "hypotheses": [
+      {
+        "claim": "archive-4 changed retention",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-7e5851ffedc940b1bb520b95f94cd5dd"
+        ]
+      },
+      {
+        "claim": "worker-9935 deployed revision 432",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-d6dd2207c22749d1a5550f8e158c3a5e"
+        ]
+      }
+    ],
+    "contradiction": false
+  },
+  {
+    "stage": "Decision",
+    "version": 1,
+    "confidence": 0.55,
+    "abstained": true
+  },
+  {
+    "stage": "Human review",
+    "version": 1,
+    "attestation": "VERIFIED"
+  }
+]

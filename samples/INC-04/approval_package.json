@@ -1,0 +1,322 @@
+{
+  "incident_id": "INC-04",
+  "package_version": 1,
+  "triage": "ACTIVE",
+  "root_cause": null,
+  "citations": [],
+  "confidence": 0.55,
+  "confidence_band": "INSUFFICIENT_EVIDENCE",
+  "abstention_triggered": true,
+  "missing_evidence": [
+    "Pre-onset change affecting the failed resource (code_config, data_schema, iam_network or pipelines_storage)"
+  ],
+  "confirmed_facts": [
+    "EV-e0c56d60f8934cb6891adc6361672288 worker-9935 failures 0.0",
+    "EV-60e7776bd52c46dfbc76692ae8cbc5c1 worker-9935 failures 14.0",
+    "EV-385b72074d054b93881905a2f195ec81 worker-9935 failures 29.0",
+    "EV-20d6cd3969cf45fc81a579d39093d4b3 worker-9935 timeout queue_189"
+  ],
+  "hypotheses": [
+    {
+      "claim": "archive-4 changed retention",
+      "origin": "observation",
+      "status": "REJECTED",
+      "citations": [
+        "EV-7e5851ffedc940b1bb520b95f94cd5dd"
+      ]
+    },
+    {
+      "claim": "worker-9935 deployed revision 432",
+      "origin": "observation",
+      "status": "REJECTED",
+      "citations": [
+        "EV-d6dd2207c22749d1a5550f8e158c3a5e"
+      ]
+    }
+  ],
+  "causal_edges": [
+    {
+      "source": "EV-7e5851ffedc940b1bb520b95f94cd5dd",
+      "target": "EV-60e7776bd52c46dfbc76692ae8cbc5c1",
+      "kind": "REJECTED"
+    },
+    {
+      "source": "EV-d6dd2207c22749d1a5550f8e158c3a5e",
+      "target": "EV-60e7776bd52c46dfbc76692ae8cbc5c1",
+      "kind": "REJECTED"
+    },
+    {
+      "source": "EV-60e7776bd52c46dfbc76692ae8cbc5c1",
+      "target": "EV-20d6cd3969cf45fc81a579d39093d4b3",
+      "kind": "OBSERVED"
+    }
+  ],
+  "evidence_items": [
+    {
+      "incident_id": "INC-04",
+      "evidence_id": "EV-e0c56d60f8934cb6891adc6361672288",
+      "source": "metrics_alerts",
+      "event_time_utc": "2026-01-30T22:44:00Z",
+      "tool_call_id": "a3f9aace08eb45e2bd625660b6c299bf",
+      "content": "<DATA_ONLY id=\"EV-e0c56d60f8934cb6891adc6361672288\">worker-9935 failures 0.0</DATA_ONLY>",
+      "content_sha256": "a697cef778b515a133df05a896138614aec4f27af81f89018283a832b31f13c2",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-04",
+      "evidence_id": "EV-60e7776bd52c46dfbc76692ae8cbc5c1",
+      "source": "metrics_alerts",
+      "event_time_utc": "2026-01-30T22:54:00Z",
+      "tool_call_id": "a3f9aace08eb45e2bd625660b6c299bf",
+      "content": "<DATA_ONLY id=\"EV-60e7776bd52c46dfbc76692ae8cbc5c1\">worker-9935 failures 14.0</DATA_ONLY>",
+      "content_sha256": "7a0dbf2e9ddd2f8ce94b4d58247f54732d5c2e84073cffa2b9cd00ff8c6d4b9c",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-04",
+      "evidence_id": "EV-385b72074d054b93881905a2f195ec81",
+      "source": "metrics_alerts",
+      "event_time_utc": "2026-01-30T22:55:00Z",
+      "tool_call_id": "a3f9aace08eb45e2bd625660b6c299bf",
+      "content": "<DATA_ONLY id=\"EV-385b72074d054b93881905a2f195ec81\">worker-9935 failures 29.0</DATA_ONLY>",
+      "content_sha256": "720e3fe7e26c1d7c889e0b2791e427a2cb41a9b38fc80bcd1b3137f212c749bd",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-04",
+      "evidence_id": "EV-20d6cd3969cf45fc81a579d39093d4b3",
+      "source": "logs",
+      "event_time_utc": "2026-01-30T22:54:02Z",
+      "tool_call_id": "e0b423d14b9a4d1eb060da379482cd5a",
+      "content": "<DATA_ONLY id=\"EV-20d6cd3969cf45fc81a579d39093d4b3\">worker-9935 timeout queue_189</DATA_ONLY>",
+      "content_sha256": "5fdb2c74f843bb2425a8d8bf948ca0589232cfdbe7a103425e422b96ddbe7c55",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-04",
+      "evidence_id": "EV-7e5851ffedc940b1bb520b95f94cd5dd",
+      "source": "code_config",
+      "event_time_utc": "2026-01-30T22:52:00Z",
+      "tool_call_id": "48891b8ccefb46ddbe585884155753cc",
+      "content": "<DATA_ONLY id=\"EV-7e5851ffedc940b1bb520b95f94cd5dd\">archive-4 changed retention</DATA_ONLY>",
+      "content_sha256": "50736aff6d0bbcf436fa93e910f0dc40879d4ab4c689174035d7ccb98fbe0190",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-04",
+      "evidence_id": "EV-d6dd2207c22749d1a5550f8e158c3a5e",
+      "source": "code_config",
+      "event_time_utc": "2026-01-30T22:55:30Z",
+      "tool_call_id": "48891b8ccefb46ddbe585884155753cc",
+      "content": "<DATA_ONLY id=\"EV-d6dd2207c22749d1a5550f8e158c3a5e\">worker-9935 deployed revision 432</DATA_ONLY>",
+      "content_sha256": "500e63e5945630621b8dc049a7678ce0edb57813479be1f8d73a10ce60887487",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-04",
+      "evidence_id": "EV-243dfc4bdba84ddc953eb977cbf186a9",
+      "source": "history_docs",
+      "event_time_utc": "2026-01-30T22:45:40Z",
+      "tool_call_id": "395eca059b0a4813a858478f23111c18",
+      "content": "<DATA_ONLY id=\"EV-243dfc4bdba84ddc953eb977cbf186a9\">Routine maintenance complete</DATA_ONLY>",
+      "content_sha256": "38afeb9a9d49e885fe7656c03f3d9533268a6b28e8f5a3a9798038d174030058",
+      "injection_patterns": [],
+      "injection_flagged": false
+    }
+  ],
+  "read_only_attestation": {
+    "status": "VERIFIED",
+    "executed_writes": 0,
+    "calls": 56
+  },
+  "remediation": [
+    "Collect Pre-onset change affecting the failed resource (code_config, data_schema, iam_network or pipelines_storage)"
+  ],
+  "trace": [
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "metrics_alerts",
+      "status": "OK",
+      "call": "a3f9aace08eb45e2bd625660b6c299bf",
+      "citations": [
+        "EV-e0c56d60f8934cb6891adc6361672288",
+        "EV-60e7776bd52c46dfbc76692ae8cbc5c1",
+        "EV-385b72074d054b93881905a2f195ec81"
+      ]
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "logs",
+      "status": "OK",
+      "call": "e0b423d14b9a4d1eb060da379482cd5a",
+      "citations": [
+        "EV-20d6cd3969cf45fc81a579d39093d4b3"
+      ]
+    },
+    {
+      "stage": "Triage",
+      "version": 1,
+      "decision": "ACTIVE",
+      "samples": [
+        0.0,
+        14.0,
+        29.0
+      ],
+      "duplicate_of": null
+    },
+    {
+      "stage": "Diagnostic skills",
+      "version": 1,
+      "skills": [
+        "api-quota-dep"
+      ]
+    },
+    {
+      "stage": "Model",
+      "version": "mock-v1",
+      "prompt_hash": "ab60e33fce300150cac9e801190629ff994fce58bf94c15ef9206d9f0c594de5",
+      "finish": "stop",
+      "selected": "code_config",
+      "provider": "offline_mock",
+      "model": "openai/gpt-4o-mini",
+      "tokens": 30
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "code_config",
+      "status": "OK",
+      "call": "48891b8ccefb46ddbe585884155753cc",
+      "citations": [
+        "EV-7e5851ffedc940b1bb520b95f94cd5dd",
+        "EV-d6dd2207c22749d1a5550f8e158c3a5e"
+      ]
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "data_schema",
+      "status": "NO_DATA",
+      "call": "85e721206e6b4d5c9ebde5f0afeae3fc",
+      "citations": []
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "iam_network",
+      "status": "NO_DATA",
+      "call": "c1a84f5b349645cbba6b3fcd1c69de40",
+      "citations": []
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "pipelines_storage",
+      "status": "NO_DATA",
+      "call": "d9657dea2b0649e1b6e227eda8647aad",
+      "citations": []
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "history_docs",
+      "status": "OK",
+      "call": "395eca059b0a4813a858478f23111c18",
+      "citations": [
+        "EV-243dfc4bdba84ddc953eb977cbf186a9"
+      ]
+    },
+    {
+      "stage": "Tier A",
+      "version": 1,
+      "integrity": true,
+      "onset": "EV-60e7776bd52c46dfbc76692ae8cbc5c1"
+    },
+    {
+      "stage": "Tier B",
+      "version": 1,
+      "hypotheses": [
+        {
+          "claim": "archive-4 changed retention",
+          "origin": "observation",
+          "status": "REJECTED",
+          "citations": [
+            "EV-7e5851ffedc940b1bb520b95f94cd5dd"
+          ]
+        },
+        {
+          "claim": "worker-9935 deployed revision 432",
+          "origin": "observation",
+          "status": "REJECTED",
+          "citations": [
+            "EV-d6dd2207c22749d1a5550f8e158c3a5e"
+          ]
+        }
+      ],
+      "contradiction": false
+    },
+    {
+      "stage": "Decision",
+      "version": 1,
+      "confidence": 0.55,
+      "abstained": true
+    },
+    {
+      "stage": "Human review",
+      "version": 1,
+      "attestation": "VERIFIED"
+    }
+  ],
+  "usage_manifest": {
+    "models": [
+      {
+        "provider": "offline_mock",
+        "model": "openai/gpt-4o-mini",
+        "version": "mock-v1",
+        "tokens": 30
+      }
+    ],
+    "temperature": 0,
+    "seed": 42,
+    "tokens": 30,
+    "tool_calls": 7,
+    "code_executions": 0,
+    "external_services": [],
+    "libraries": {
+      "fastapi": "0.168.4",
+      "langgraph": "1.3.5",
+      "duckdb": "2.0.1",
+      "sqlglot": "30.41.0",
+      "pydantic": "2.14.4",
+      "psycopg": "3.3.10",
+      "detect-secrets": "1.5.0",
+      "httpx": "0.29.0",
+      "langgraph-checkpoint-postgres": "3.3.0"
+    },
+    "prompt_hashes": [
+      "abf54b9093b657a41fe6394007962e38136fdeb6c90189a121bd8a7f9ab241b4",
+      "ab60e33fce300150cac9e801190629ff994fce58bf94c15ef9206d9f0c594de5"
+    ],
+    "configuration": {
+      "mode": "direct_tools",
+      "limits": {
+        "INVESTIGATION_ITERATIONS": 8,
+        "TOOL_CALLS": 30,
+        "CODE_EXECUTIONS": 6,
+        "INVESTIGATION_SECONDS": 90,
+        "LLM_TOKENS": 30000,
+        "CHALLENGE_ATTEMPTS": 2
+      },
+      "offline_mock_llm": true
+    }
+  },
+  "review_status": "PENDING"
+}

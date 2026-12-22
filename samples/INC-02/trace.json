@@ -1,0 +1,173 @@
+[
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "metrics_alerts",
+    "status": "OK",
+    "call": "ba2f707e39ea44f791438c678a3dce96",
+    "citations": [
+      "EV-76c51b8a1e024299a3b6115de6c43189",
+      "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+      "EV-6afa61157304497ba91585de7d8cc780"
+    ]
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "logs",
+    "status": "OK",
+    "call": "786af2fb4ae349a5b12ba10eaddf91c6",
+    "citations": [
+      "EV-fc9503df5252412fb258f87c380e7f5f"
+    ]
+  },
+  {
+    "stage": "Triage",
+    "version": 1,
+    "decision": "ACTIVE",
+    "samples": [
+      0.0,
+      14.0,
+      29.0
+    ],
+    "duplicate_of": null
+  },
+  {
+    "stage": "Diagnostic skills",
+    "version": 1,
+    "skills": [
+      "iam-auth-net"
+    ]
+  },
+  {
+    "stage": "Model",
+    "version": "mock-v1",
+    "prompt_hash": "e96d6b56aa02fa7c6f84c793b70aa9cbe2c4ac41ed6f7a0f2cc0865cb804a562",
+    "finish": "stop",
+    "selected": "code_config",
+    "provider": "offline_mock",
+    "model": "openai/gpt-4o-mini",
+    "tokens": 30
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "code_config",
+    "status": "OK",
+    "call": "500d62e47ee74d709fded4aaaa17b704",
+    "citations": [
+      "EV-d150e441c2fc4ac5a325dfcc15981722",
+      "EV-91fdf0c18c6845a9afbc44fe48726f86"
+    ]
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "data_schema",
+    "status": "NO_DATA",
+    "call": "1a7170228f094ecfbd953d6d4e6c1c89",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "iam_network",
+    "status": "OK",
+    "call": "f638e3dbf7d848da80044173b19e13c2",
+    "citations": [
+      "EV-eeb3ff9a6d784f75aeb0902b74f0fab3"
+    ]
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "pipelines_storage",
+    "status": "NO_DATA",
+    "call": "70fd1ecc03b949eeab233b9cb05cb008",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "history_docs",
+    "status": "OK",
+    "call": "32323c0d7ded4aa2893522cdfb2efd9a",
+    "citations": [
+      "EV-fb7bedf1222a43bba96d002ef5c7c985"
+    ]
+  },
+  {
+    "stage": "Tier A",
+    "version": 1,
+    "integrity": true,
+    "onset": "EV-b01f59d4b1bc423b922c5e8a0ce4705c"
+  },
+  {
+    "stage": "Tier B",
+    "version": 1,
+    "hypotheses": [
+      {
+        "claim": "archive-2 changed retention",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-d150e441c2fc4ac5a325dfcc15981722"
+        ]
+      },
+      {
+        "claim": "worker-5012 removed route_328",
+        "origin": "observation",
+        "status": "SUPPORTED",
+        "citations": [
+          "EV-eeb3ff9a6d784f75aeb0902b74f0fab3"
+        ]
+      },
+      {
+        "claim": "worker-5012 deployed revision 754",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-91fdf0c18c6845a9afbc44fe48726f86"
+        ]
+      }
+    ],
+    "contradiction": false
+  },
+  {
+    "stage": "Model",
+    "version": "mock-v1",
+    "prompt_hash": "00cf06892cfefda37a00a1a1080028764f7e0b3215cdd2d0a5111ac5a8595433",
+    "finish": "stop",
+    "selected": "EV-eeb3ff9a6d784f75aeb0902b74f0fab3",
+    "provider": "offline_mock",
+    "model": "openai/gpt-4o-mini",
+    "tokens": 30
+  },
+  {
+    "stage": "Model",
+    "version": "mock-v1",
+    "prompt_hash": "94b704bdd38d537acddae391960192cc6a25d8dd27d6b7558c38cd5c1dd37887",
+    "finish": "stop",
+    "selected": "EV-eeb3ff9a6d784f75aeb0902b74f0fab3",
+    "provider": "offline_mock",
+    "model": "openai/gpt-4o-mini",
+    "tokens": 30
+  },
+  {
+    "stage": "Challenger",
+    "version": 1,
+    "attempt": 1,
+    "accepted": true
+  },
+  {
+    "stage": "Decision",
+    "version": 1,
+    "confidence": 0.9,
+    "abstained": false
+  },
+  {
+    "stage": "Human review",
+    "version": 1,
+    "attestation": "VERIFIED"
+  }
+]

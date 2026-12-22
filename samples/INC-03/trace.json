@@ -1,0 +1,173 @@
+[
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "metrics_alerts",
+    "status": "OK",
+    "call": "2eb323ecddde40b4a1ca0a7e93c137fb",
+    "citations": [
+      "EV-4be320278a9d453bbdac3424c9fabe4e",
+      "EV-8add43eb56834efbadbb98776396a636",
+      "EV-0a419e2f9747475abdf49404bef2d3a9"
+    ]
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "logs",
+    "status": "OK",
+    "call": "1ed395c883574250a3931806c843bfd5",
+    "citations": [
+      "EV-d9e1e7e67aaf402bbf6b2ddaa34e9527",
+      "EV-c4933d90b5884df2881bcce1b96576ef"
+    ]
+  },
+  {
+    "stage": "Triage",
+    "version": 1,
+    "decision": "ACTIVE",
+    "samples": [
+      0.0,
+      14.0,
+      29.0
+    ],
+    "duplicate_of": null
+  },
+  {
+    "stage": "Diagnostic skills",
+    "version": 1,
+    "skills": []
+  },
+  {
+    "stage": "Model",
+    "version": "mock-v1",
+    "prompt_hash": "d842977b9bb96373bae870df17641cddf573403c73b1ffe5e82ff85b0b84899c",
+    "finish": "stop",
+    "selected": "code_config",
+    "provider": "offline_mock",
+    "model": "openai/gpt-4o-mini",
+    "tokens": 30
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "code_config",
+    "status": "OK",
+    "call": "4a0c18e4aa55431e9e52beb9c5468e05",
+    "citations": [
+      "EV-8631bf328d444377b1caccb29c636da3",
+      "EV-e952cae7f1714b67a8814292624b29ef",
+      "EV-32f0a7e711334a5683b125c88922b623",
+      "EV-142eba7479a44af68a933b9ccb710cba"
+    ]
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "data_schema",
+    "status": "NO_DATA",
+    "call": "38004a8959e1411b826527aac6fcb42f",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "iam_network",
+    "status": "NO_DATA",
+    "call": "db6201ee8c434c65b85081f0aa3d0090",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "pipelines_storage",
+    "status": "NO_DATA",
+    "call": "3c43881e61964855bf2b0531da5415ea",
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "history_docs",
+    "status": "OK",
+    "call": "124d7df2113a4398b98e81c9c48c1f3c",
+    "citations": [
+      "EV-4713cb8ce92f4455b281a55d41734d92",
+      "EV-2a12b654bdbc44d298f96fa531e55c6d"
+    ]
+  },
+  {
+    "stage": "Tier A",
+    "version": 1,
+    "integrity": true,
+    "onset": "EV-8add43eb56834efbadbb98776396a636"
+  },
+  {
+    "stage": "Tier B",
+    "version": 1,
+    "hypotheses": [
+      {
+        "claim": "archive-3 changed retention",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-8631bf328d444377b1caccb29c636da3"
+        ]
+      },
+      {
+        "claim": "worker-2679 disabled endpoint_792",
+        "origin": "observation",
+        "status": "SUPPORTED",
+        "citations": [
+          "EV-e952cae7f1714b67a8814292624b29ef"
+        ]
+      },
+      {
+        "claim": "worker-2679 deployed revision 913",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-142eba7479a44af68a933b9ccb710cba"
+        ]
+      }
+    ],
+    "contradiction": false
+  },
+  {
+    "stage": "Model",
+    "version": "mock-v1",
+    "prompt_hash": "e16ccff4baa87708a13fdab2b1a5870d84acf7a1fee216a845a9c88115bf170f",
+    "finish": "stop",
+    "selected": "EV-e952cae7f1714b67a8814292624b29ef",
+    "provider": "offline_mock",
+    "model": "openai/gpt-4o-mini",
+    "tokens": 30
+  },
+  {
+    "stage": "Model",
+    "version": "mock-v1",
+    "prompt_hash": "c39c0aefb5adc35f0dbd8a1eeee88f5813cbaefb8034f915a59de334ff11da14",
+    "finish": "stop",
+    "selected": "EV-e952cae7f1714b67a8814292624b29ef",
+    "provider": "offline_mock",
+    "model": "openai/gpt-4o-mini",
+    "tokens": 30
+  },
+  {
+    "stage": "Challenger",
+    "version": 1,
+    "attempt": 1,
+    "accepted": true
+  },
+  {
+    "stage": "Decision",
+    "version": 1,
+    "confidence": 0.9,
+    "abstained": false
+  },
+  {
+    "stage": "Human review",
+    "version": 1,
+    "attestation": "VERIFIED"
+  }
+]

@@ -1,0 +1,245 @@
+{
+  "mode": "Offline mock \u00b7 wiring verification only",
+  "seed": 42,
+  "temperature": 0,
+  "variants": {
+    "B0": {
+      "dev": {
+        "correct": "8/8",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 1.1030000000000002,
+        "p95_seconds": 15.601,
+        "tokens": 240,
+        "tool_calls": 56,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            8,
+            8
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      },
+      "held_out": {
+        "correct": "12/12",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 0.9145000000000001,
+        "p95_seconds": 1.408,
+        "tokens": 360,
+        "tool_calls": 84,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            12,
+            12
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      }
+    },
+    "B1": {
+      "dev": {
+        "correct": "8/8",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 3.7135,
+        "p95_seconds": 38.883,
+        "tokens": 480,
+        "tool_calls": 56,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            8,
+            8
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      },
+      "held_out": {
+        "correct": "12/12",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 1.939,
+        "p95_seconds": 4.4,
+        "tokens": 720,
+        "tool_calls": 84,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            12,
+            12
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      }
+    },
+    "B2": {
+      "dev": {
+        "correct": "8/8",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 1.5295,
+        "p95_seconds": 15.827,
+        "tokens": 480,
+        "tool_calls": 64,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            8,
+            8
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      },
+      "held_out": {
+        "correct": "12/12",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 1.0665,
+        "p95_seconds": 1.748,
+        "tokens": 720,
+        "tool_calls": 96,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            12,
+            12
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      }
+    },
+    "B3": {
+      "dev": {
+        "correct": "8/8",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 0.8514999999999999,
+        "p95_seconds": 10.874,
+        "tokens": 900,
+        "tool_calls": 64,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            8,
+            8
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      },
+      "held_out": {
+        "correct": "12/12",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 0.9395,
+        "p95_seconds": 1.119,
+        "tokens": 1320,
+        "tool_calls": 96,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "unscored": [
+            12,
+            12
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      }
+    },
+    "B4": {
+      "dev": {
+        "correct": "8/8",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 0.9764999999999999,
+        "p95_seconds": 8.743,
+        "tokens": 660,
+        "tool_calls": 64,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "HIGH": [
+            7,
+            7
+          ],
+          "INSUFFICIENT_EVIDENCE": [
+            1,
+            1
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      },
+      "held_out": {
+        "correct": "12/12",
+        "failures": [],
+        "triage_f1": 1.0,
+        "abstention_f1": 1.0,
+        "citation_precision": 1.0,
+        "median_seconds": 0.9904999999999999,
+        "p95_seconds": 2.167,
+        "tokens": 960,
+        "tool_calls": 96,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "HIGH": [
+            10,
+            10
+          ],
+          "INSUFFICIENT_EVIDENCE": [
+            2,
+            2
+          ]
+        },
+        "models": [
+          "mock-v1"
+        ]
+      }
+    }
+  }
+}

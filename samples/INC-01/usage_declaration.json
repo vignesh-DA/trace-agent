@@ -1,0 +1,57 @@
+{
+  "models": [
+    {
+      "provider": "offline_mock",
+      "model": "openai/gpt-4o-mini",
+      "version": "mock-v1",
+      "tokens": 30
+    },
+    {
+      "provider": "offline_mock",
+      "model": "openai/gpt-4o-mini",
+      "version": "mock-v1",
+      "tokens": 30
+    },
+    {
+      "provider": "offline_mock",
+      "model": "openai/gpt-4o-mini",
+      "version": "mock-v1",
+      "tokens": 30
+    }
+  ],
+  "temperature": 0,
+  "seed": 42,
+  "tokens": 90,
+  "tool_calls": 7,
+  "code_executions": 0,
+  "external_services": [],
+  "libraries": {
+    "fastapi": "0.168.4",
+    "langgraph": "1.3.5",
+    "duckdb": "2.0.1",
+    "sqlglot": "30.41.0",
+    "pydantic": "2.14.4",
+    "psycopg": "3.3.10",
+    "detect-secrets": "1.5.0",
+    "httpx": "0.29.0",
+    "langgraph-checkpoint-postgres": "3.3.0"
+  },
+  "prompt_hashes": [
+    "abf54b9093b657a41fe6394007962e38136fdeb6c90189a121bd8a7f9ab241b4",
+    "4a13ee88e341a700779b6132de29c4400e8807884ae76741fcdb410d458bde5e",
+    "8e7e5cd3d7360f87037208cd520330b333d407bc424a46bf0cc20767563cab11",
+    "611feefad37655fb155dbc4569fdd403b522ea36246d332e62f7016e4fd67f2a"
+  ],
+  "configuration": {
+    "mode": "direct_tools",
+    "limits": {
+      "INVESTIGATION_ITERATIONS": 8,
+      "TOOL_CALLS": 30,
+      "CODE_EXECUTIONS": 6,
+      "INVESTIGATION_SECONDS": 90,
+      "LLM_TOKENS": 30000,
+      "CHALLENGE_ATTEMPTS": 2
+    },
+    "offline_mock_llm": true
+  }
+}

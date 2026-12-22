@@ -1,0 +1,401 @@
+{
+  "incident_id": "INC-02",
+  "package_version": 1,
+  "triage": "ACTIVE",
+  "root_cause": "worker-5012 removed route_328",
+  "citations": [
+    "EV-eeb3ff9a6d784f75aeb0902b74f0fab3",
+    "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+    "EV-fc9503df5252412fb258f87c380e7f5f"
+  ],
+  "confidence": 0.9,
+  "confidence_band": "HIGH",
+  "abstention_triggered": false,
+  "missing_evidence": [],
+  "confirmed_facts": [
+    "EV-76c51b8a1e024299a3b6115de6c43189 worker-5012 failures 0.0",
+    "EV-b01f59d4b1bc423b922c5e8a0ce4705c worker-5012 failures 14.0",
+    "EV-6afa61157304497ba91585de7d8cc780 worker-5012 failures 29.0",
+    "EV-fc9503df5252412fb258f87c380e7f5f worker-5012 unreachable route_328"
+  ],
+  "hypotheses": [
+    {
+      "claim": "archive-2 changed retention",
+      "origin": "observation",
+      "status": "REJECTED",
+      "citations": [
+        "EV-d150e441c2fc4ac5a325dfcc15981722"
+      ]
+    },
+    {
+      "claim": "worker-5012 removed route_328",
+      "origin": "observation",
+      "status": "SUPPORTED",
+      "citations": [
+        "EV-eeb3ff9a6d784f75aeb0902b74f0fab3"
+      ]
+    },
+    {
+      "claim": "worker-5012 deployed revision 754",
+      "origin": "observation",
+      "status": "REJECTED",
+      "citations": [
+        "EV-91fdf0c18c6845a9afbc44fe48726f86"
+      ]
+    }
+  ],
+  "causal_edges": [
+    {
+      "source": "EV-d150e441c2fc4ac5a325dfcc15981722",
+      "target": "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+      "kind": "REJECTED"
+    },
+    {
+      "source": "EV-eeb3ff9a6d784f75aeb0902b74f0fab3",
+      "target": "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+      "kind": "INFERRED"
+    },
+    {
+      "source": "EV-91fdf0c18c6845a9afbc44fe48726f86",
+      "target": "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+      "kind": "REJECTED"
+    },
+    {
+      "source": "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+      "target": "EV-fc9503df5252412fb258f87c380e7f5f",
+      "kind": "OBSERVED"
+    }
+  ],
+  "evidence_items": [
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-76c51b8a1e024299a3b6115de6c43189",
+      "source": "metrics_alerts",
+      "event_time_utc": "2025-08-08T19:31:55Z",
+      "tool_call_id": "ba2f707e39ea44f791438c678a3dce96",
+      "content": "<DATA_ONLY id=\"EV-76c51b8a1e024299a3b6115de6c43189\">worker-5012 failures 0.0</DATA_ONLY>",
+      "content_sha256": "01deb3a7dddd7c168eee6bf7a24f2805aace8a5f3d4fbb39c185e93bae04f3bf",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+      "source": "metrics_alerts",
+      "event_time_utc": "2025-08-08T19:41:55Z",
+      "tool_call_id": "ba2f707e39ea44f791438c678a3dce96",
+      "content": "<DATA_ONLY id=\"EV-b01f59d4b1bc423b922c5e8a0ce4705c\">worker-5012 failures 14.0</DATA_ONLY>",
+      "content_sha256": "86405f15c8db7a0ad83fff3be6781235055eea5d3f11c23394eda155396686a5",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-6afa61157304497ba91585de7d8cc780",
+      "source": "metrics_alerts",
+      "event_time_utc": "2025-08-08T19:42:55Z",
+      "tool_call_id": "ba2f707e39ea44f791438c678a3dce96",
+      "content": "<DATA_ONLY id=\"EV-6afa61157304497ba91585de7d8cc780\">worker-5012 failures 29.0</DATA_ONLY>",
+      "content_sha256": "1a0261dab452ccdaf62df73aadd64e8d3906c70831564dda6c65ebf024cd340d",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-fc9503df5252412fb258f87c380e7f5f",
+      "source": "logs",
+      "event_time_utc": "2025-08-08T19:41:57Z",
+      "tool_call_id": "786af2fb4ae349a5b12ba10eaddf91c6",
+      "content": "<DATA_ONLY id=\"EV-fc9503df5252412fb258f87c380e7f5f\">worker-5012 unreachable route_328</DATA_ONLY>",
+      "content_sha256": "ee547cee46d1edca6dc8f4219fc6fdd5fb77b16b41b9f7080b06fab6bc7f3a3f",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-d150e441c2fc4ac5a325dfcc15981722",
+      "source": "code_config",
+      "event_time_utc": "2025-08-08T19:39:55Z",
+      "tool_call_id": "500d62e47ee74d709fded4aaaa17b704",
+      "content": "<DATA_ONLY id=\"EV-d150e441c2fc4ac5a325dfcc15981722\">archive-2 changed retention</DATA_ONLY>",
+      "content_sha256": "54b1bbdee5aef5afc0b40a68bba43026af7bc425d4d32f1a59a4152f8db2c395",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-91fdf0c18c6845a9afbc44fe48726f86",
+      "source": "code_config",
+      "event_time_utc": "2025-08-08T19:43:25Z",
+      "tool_call_id": "500d62e47ee74d709fded4aaaa17b704",
+      "content": "<DATA_ONLY id=\"EV-91fdf0c18c6845a9afbc44fe48726f86\">worker-5012 deployed revision 754</DATA_ONLY>",
+      "content_sha256": "7e76bb822bf24bfd6ad415c3f3684f82085506af5880aa7436a4b0dd5d2f62bf",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-eeb3ff9a6d784f75aeb0902b74f0fab3",
+      "source": "iam_network",
+      "event_time_utc": "2025-08-08T19:40:55Z",
+      "tool_call_id": "f638e3dbf7d848da80044173b19e13c2",
+      "content": "<DATA_ONLY id=\"EV-eeb3ff9a6d784f75aeb0902b74f0fab3\">worker-5012 removed route_328</DATA_ONLY>",
+      "content_sha256": "c9154d3d7788ab8b8edf8861ab19a2fe794d3428c5a459a29e50d884d589746c",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-02",
+      "evidence_id": "EV-fb7bedf1222a43bba96d002ef5c7c985",
+      "source": "history_docs",
+      "event_time_utc": "2025-08-08T19:33:35Z",
+      "tool_call_id": "32323c0d7ded4aa2893522cdfb2efd9a",
+      "content": "<DATA_ONLY id=\"EV-fb7bedf1222a43bba96d002ef5c7c985\">Routine maintenance complete</DATA_ONLY>",
+      "content_sha256": "333e49a3021e22394b0702dbb4bfd0ba616282ce03ab9fe22c2ac113dffdde1e",
+      "injection_patterns": [],
+      "injection_flagged": false
+    }
+  ],
+  "read_only_attestation": {
+    "status": "VERIFIED",
+    "executed_writes": 0,
+    "calls": 63
+  },
+  "remediation": [
+    "Have the service owner compare the cited change with the last healthy revision.",
+    "Reproduce the failure in staging and test restoring the previous resource state.",
+    "Request separate change authorization before a limited rollout. Revert if failures increase.",
+    "Verify sustained recovery and check dependent jobs for lag."
+  ],
+  "trace": [
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "metrics_alerts",
+      "status": "OK",
+      "call": "ba2f707e39ea44f791438c678a3dce96",
+      "citations": [
+        "EV-76c51b8a1e024299a3b6115de6c43189",
+        "EV-b01f59d4b1bc423b922c5e8a0ce4705c",
+        "EV-6afa61157304497ba91585de7d8cc780"
+      ]
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "logs",
+      "status": "OK",
+      "call": "786af2fb4ae349a5b12ba10eaddf91c6",
+      "citations": [
+        "EV-fc9503df5252412fb258f87c380e7f5f"
+      ]
+    },
+    {
+      "stage": "Triage",
+      "version": 1,
+      "decision": "ACTIVE",
+      "samples": [
+        0.0,
+        14.0,
+        29.0
+      ],
+      "duplicate_of": null
+    },
+    {
+      "stage": "Diagnostic skills",
+      "version": 1,
+      "skills": [
+        "iam-auth-net"
+      ]
+    },
+    {
+      "stage": "Model",
+      "version": "mock-v1",
+      "prompt_hash": "e96d6b56aa02fa7c6f84c793b70aa9cbe2c4ac41ed6f7a0f2cc0865cb804a562",
+      "finish": "stop",
+      "selected": "code_config",
+      "provider": "offline_mock",
+      "model": "openai/gpt-4o-mini",
+      "tokens": 30
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "code_config",
+      "status": "OK",
+      "call": "500d62e47ee74d709fded4aaaa17b704",
+      "citations": [
+        "EV-d150e441c2fc4ac5a325dfcc15981722",
+        "EV-91fdf0c18c6845a9afbc44fe48726f86"
+      ]
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "data_schema",
+      "status": "NO_DATA",
+      "call": "1a7170228f094ecfbd953d6d4e6c1c89",
+      "citations": []
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "iam_network",
+      "status": "OK",
+      "call": "f638e3dbf7d848da80044173b19e13c2",
+      "citations": [
+        "EV-eeb3ff9a6d784f75aeb0902b74f0fab3"
+      ]
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "pipelines_storage",
+      "status": "NO_DATA",
+      "call": "70fd1ecc03b949eeab233b9cb05cb008",
+      "citations": []
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "history_docs",
+      "status": "OK",
+      "call": "32323c0d7ded4aa2893522cdfb2efd9a",
+      "citations": [
+        "EV-fb7bedf1222a43bba96d002ef5c7c985"
+      ]
+    },
+    {
+      "stage": "Tier A",
+      "version": 1,
+      "integrity": true,
+      "onset": "EV-b01f59d4b1bc423b922c5e8a0ce4705c"
+    },
+    {
+      "stage": "Tier B",
+      "version": 1,
+      "hypotheses": [
+        {
+          "claim": "archive-2 changed retention",
+          "origin": "observation",
+          "status": "REJECTED",
+          "citations": [
+            "EV-d150e441c2fc4ac5a325dfcc15981722"
+          ]
+        },
+        {
+          "claim": "worker-5012 removed route_328",
+          "origin": "observation",
+          "status": "SUPPORTED",
+          "citations": [
+            "EV-eeb3ff9a6d784f75aeb0902b74f0fab3"
+          ]
+        },
+        {
+          "claim": "worker-5012 deployed revision 754",
+          "origin": "observation",
+          "status": "REJECTED",
+          "citations": [
+            "EV-91fdf0c18c6845a9afbc44fe48726f86"
+          ]
+        }
+      ],
+      "contradiction": false
+    },
+    {
+      "stage": "Model",
+      "version": "mock-v1",
+      "prompt_hash": "00cf06892cfefda37a00a1a1080028764f7e0b3215cdd2d0a5111ac5a8595433",
+      "finish": "stop",
+      "selected": "EV-eeb3ff9a6d784f75aeb0902b74f0fab3",
+      "provider": "offline_mock",
+      "model": "openai/gpt-4o-mini",
+      "tokens": 30
+    },
+    {
+      "stage": "Model",
+      "version": "mock-v1",
+      "prompt_hash": "94b704bdd38d537acddae391960192cc6a25d8dd27d6b7558c38cd5c1dd37887",
+      "finish": "stop",
+      "selected": "EV-eeb3ff9a6d784f75aeb0902b74f0fab3",
+      "provider": "offline_mock",
+      "model": "openai/gpt-4o-mini",
+      "tokens": 30
+    },
+    {
+      "stage": "Challenger",
+      "version": 1,
+      "attempt": 1,
+      "accepted": true
+    },
+    {
+      "stage": "Decision",
+      "version": 1,
+      "confidence": 0.9,
+      "abstained": false
+    },
+    {
+      "stage": "Human review",
+      "version": 1,
+      "attestation": "VERIFIED"
+    }
+  ],
+  "usage_manifest": {
+    "models": [
+      {
+        "provider": "offline_mock",
+        "model": "openai/gpt-4o-mini",
+        "version": "mock-v1",
+        "tokens": 30
+      },
+      {
+        "provider": "offline_mock",
+        "model": "openai/gpt-4o-mini",
+        "version": "mock-v1",
+        "tokens": 30
+      },
+      {
+        "provider": "offline_mock",
+        "model": "openai/gpt-4o-mini",
+        "version": "mock-v1",
+        "tokens": 30
+      }
+    ],
+    "temperature": 0,
+    "seed": 42,
+    "tokens": 90,
+    "tool_calls": 7,
+    "code_executions": 0,
+    "external_services": [],
+    "libraries": {
+      "fastapi": "0.168.4",
+      "langgraph": "1.3.5",
+      "duckdb": "2.0.1",
+      "sqlglot": "30.41.0",
+      "pydantic": "2.14.4",
+      "psycopg": "3.3.10",
+      "detect-secrets": "1.5.0",
+      "httpx": "0.29.0",
+      "langgraph-checkpoint-postgres": "3.3.0"
+    },
+    "prompt_hashes": [
+      "abf54b9093b657a41fe6394007962e38136fdeb6c90189a121bd8a7f9ab241b4",
+      "e96d6b56aa02fa7c6f84c793b70aa9cbe2c4ac41ed6f7a0f2cc0865cb804a562",
+      "00cf06892cfefda37a00a1a1080028764f7e0b3215cdd2d0a5111ac5a8595433",
+      "94b704bdd38d537acddae391960192cc6a25d8dd27d6b7558c38cd5c1dd37887"
+    ],
+    "configuration": {
+      "mode": "direct_tools",
+      "limits": {
+        "INVESTIGATION_ITERATIONS": 8,
+        "TOOL_CALLS": 30,
+        "CODE_EXECUTIONS": 6,
+        "INVESTIGATION_SECONDS": 90,
+        "LLM_TOKENS": 30000,
+        "CHALLENGE_ATTEMPTS": 2
+      },
+      "offline_mock_llm": true
+    }
+  },
+  "review_status": "PENDING"
+}
