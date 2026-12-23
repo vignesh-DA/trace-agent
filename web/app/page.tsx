@@ -58,7 +58,7 @@ export default function Room(){
  let row=0
  const nodes=relevant.map(i=>({id:i.evidence_id,sourcePosition:Position.Right,targetPosition:Position.Left,position:i.source==="logs"?{x:570,y:120}:i.source==="metrics_alerts"?{x:285,y:120}:{x:0,y:row++*110},data:{label:<><b>{i.source}</b><br/>{excerpt(i).slice(0,42)}<br/>{i.evidence_id.slice(0,11)}</>},style:{width:200,borderColor:"#9fb9ca",borderRadius:10}}))
  return <>
- <header><div className="wrap flex items-center justify-between"><strong><span>⌁</span> TRACE</strong><small>INCIDENT WAR ROOM</small><b className="safe">●　Read-only</b></div></header>
+ <header><div className="wrap flex items-center justify-between"><strong><span>⌁</span> TRACE</strong><a href="/github">GitHub activity</a><b className="safe">●　Read-only</b></div></header>
  <main className="wrap">
  <div className="flex flex-wrap justify-between items-center gap-4 my-8"><div><small>INVESTIGATION / {id}</small><h1>Incident overview</h1></div>
  <form onSubmit={e=>{e.preventDefault();send()}}><input aria-label="Incident ID" value={draft} onChange={e=>edit(e.target.value)}/><button className="primary" disabled={busy}>Investigate →</button></form></div>

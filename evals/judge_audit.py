@@ -61,6 +61,8 @@ def test_review_boundary():
     with pytest.raises(ValueError):
         Review(decision="APPROVE")
     assert {r.path for r in app.routes if "POST" in r.methods} == {
+        "/api/v1/github/webhook",
+        "/api/v1/github/select",
         "/api/v1/incidents/intake",
         "/api/v1/incidents/{incident}",
         "/api/v1/incidents/{incident}/review",

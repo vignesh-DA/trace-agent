@@ -14,6 +14,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from psycopg.rows import dict_row
 
+from src.api import github
 from src.api.intake import DDL, attach
 from src.core.provider import connection
 from src.core.schemas import ID, ApprovalPackage, NormalizedAlert, Review
@@ -47,6 +48,7 @@ async def lifespan(app):
     with db() as conn:
         conn.autocommit = True
         conn.execute(DDL)
+        conn.execute(github.DDL)
         dimensions = conn.execute(
             "SELECT dimensions, (SELECT atttypmod FROM pg_attribute WHERE attrelid='episodic_memories'::regclass AND attname='embedding') FROM embedding_meta"
         ).fetchone()
@@ -89,10 +91,15 @@ async def lifespan(app):
 
 app = FastAPI(title="TRACE", lifespan=lifespan)
 BASE = "/api/v1/incidents"
+app.add_api_route(github.BASE, github.status, methods=["GET"])
+app.add_api_route(github.BASE + "/select", github.select_repo, methods=["POST"])
+app.add_api_route(github.HOOK, github.webhook, methods=["POST"])
 
 
 @app.middleware("http")
 async def authorize(request: Request, call_next):
+    if request.method == 'POST' and request.url.path == github.HOOK:
+        return await call_next(request)
     if os.getenv("TRACE_REQUIRE_AUTH", "false").lower() != "false":
         roles = ["READ", "REVIEW"] if request.method in ("GET","HEAD") else ["REVIEW"]
         if request.url.path.rstrip("/") == BASE + "/intake":
