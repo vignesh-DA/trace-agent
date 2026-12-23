@@ -16,13 +16,14 @@ export default function GcpConnection() {
   const [origin, setOrigin] = useState("")
 
   async function refresh() {
-    const response = await fetch("/api/v1/connections/gcp", {cache:"no-store"})
-    if (response.ok) setConnections(await response.json())
+    const response = await fetch("/api/v1/connections/gcp", {cache:"no-store",signal:AbortSignal.timeout(20000)})
+    if (!response.ok) throw new Error("Could not load connections")
+    setConnections(await response.json())
   }
   useEffect(() => {
     setOrigin(window.location.origin)
-    void refresh()
-    fetch("/api/v1/connections/gcp/projects",{cache:"no-store"}).then(async r=>{
+    void refresh().catch(()=>setMessage("Could not load saved connections. Check TRACE and try again."))
+    fetch("/api/v1/connections/gcp/projects",{cache:"no-store",signal:AbortSignal.timeout(20000)}).then(async r=>{
       if(r.ok) {const ids:string[]=await r.json(); setProjects(ids); setProject(ids[0] || ""); if(!ids.length)setMessage("No accessible projects.")}
       else setMessage("Authorize Google Cloud to discover projects.")
     }).catch(()=>setMessage("Project discovery unavailable."))
@@ -41,7 +42,8 @@ export default function GcpConnection() {
 
   async function create(event: React.FormEvent) {
     event.preventDefault()
-    const response = await fetch("/api/v1/connections/gcp", {method:"POST",
+    try {
+    const response = await fetch("/api/v1/connections/gcp", {method:"POST", signal:AbortSignal.timeout(20000),
       headers:{"content-type":"application/json"},
       body:JSON.stringify({project_id:project, region})})
     if (!response.ok) { setMessage("Connection could not be created (" + response.status + ")"); return }
@@ -49,16 +51,19 @@ export default function GcpConnection() {
     setSecret(created)
     setMessage("Save the webhook password now. It is shown once.")
     await verify(created.connection_id)
+    } catch { setMessage("Could not create the connection. Check TRACE and retry.") }
   }
   async function verify(id: string) {
     setMessage("Checking read-only access…")
+    try {
     const response = await fetch("/api/v1/connections/gcp/verify", {method:"POST",
-      headers:{"content-type":"application/json"},body:JSON.stringify({connection_id:id})})
+      headers:{"content-type":"application/json"},body:JSON.stringify({connection_id:id}),signal:AbortSignal.timeout(65000)})
     const result = await response.json()
     setMessage(result.detail || result.status || "Verification failed")
     await refresh()
+    } catch { setMessage("Verification timed out or the gateway is unavailable. Try again.") }
   }
-  return <section><h2>Google Cloud</h2>
+  return <section className="connector-card"><div className="connector-title"><div className="connector-icon google-icon"><img src="/icons/google-cloud.svg" alt="" /></div><div><h2>Google Cloud <span className={connections.some(c=>c.status==="VERIFIED")?"status-connected":"status-muted"}>{connections.some(c=>c.status==="VERIFIED")?"●  Connected":"○  Ready to connect"}</span></h2><p>Ingest cloud logs, metrics, and service signals.</p></div></div>
     <button onClick={authorizeGoogle}>Authorize Google Cloud</button>
     <form onSubmit={create} className="space-y-3">
       <label>Project <select required value={project} onChange={e=>setProject(e.target.value)}>{projects.map(p=><option key={p}>{p}</option>)}</select></label>

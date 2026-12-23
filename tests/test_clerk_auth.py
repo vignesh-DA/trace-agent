@@ -53,13 +53,11 @@ def test_personal_mode_blocks_legacy_routes(session):
     assert response.status_code == 404
 
 
-def test_github_workspace_requires_explicit_owner(session, monkeypatch):
+def test_github_workspace_requires_session(session, monkeypatch):
     client, token = session
-    monkeypatch.setenv("GITHUB_TRACE_OWNER_USER_ID", "user_alice")
     client.app.add_api_route("/api/v1/github", lambda: {"connected": True}, methods=["GET"])
     assert client.get("/api/v1/github", headers={"Authorization": "Bearer " + token()}).status_code == 200
-    assert client.get("/api/v1/github", headers={"Authorization": "Bearer " + token(sub="user_bob")}).status_code == 404
-    assert client.post("/api/v1/github/dry-run", headers={"Authorization": "Bearer " + token(sub="user_bob")}).status_code == 404
+    assert client.get("/api/v1/github").status_code == 401
 
 
 def test_other_owner_cannot_read_incident_or_evidence(session, monkeypatch):

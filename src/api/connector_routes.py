@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api/v1/connections")
 class GitHubCallback(BaseModel):
     code: SecretStr
     state: str = Field(min_length=32, max_length=128)
-    installation_id: PositiveInt
+    installation_id: int = Field(default=0, ge=0)
 
 
 @router.get("/status")
@@ -31,13 +31,14 @@ def status(request: Request):
 def start(request: Request):
     owner = gcp.owner(request)
     _, url = github.config()
-    if not url or not os.getenv("GITHUB_APP_CLIENT_ID"):
+    client_id = os.getenv("GITHUB_APP_CLIENT_ID")
+    if not url or not client_id:
         raise HTTPException(503, "Configure GitHub App OAuth")
     state = secrets.token_urlsafe(32)
     with db() as conn:
         conn.execute("DELETE FROM github_connect_states WHERE expires_at <= now()")
         conn.execute("INSERT INTO github_connect_states VALUES (%s,%s,now()+interval '10 minutes')", (state, owner))
-    return {"url": url + "?" + urlencode({"state": state})}
+    return {"url": "https://github.com/login/oauth/authorize?" + urlencode({"client_id":client_id,"state":state})}
 
 
 @router.post("/github/callback")
@@ -50,30 +51,25 @@ def callback(data: GitHubCallback, request: Request):
         raise HTTPException(403, "Restart GitHub connection")
     result = connector_rpc.request("github/callback", installation=data.installation_id,
                                    code=data.code.get_secret_value())
-    # This private app receives signed webhook events only for its configured account.
-    if result["account"] != github.config()[0]:
-        raise HTTPException(403, "GitHub account outside this installation")
-    configured_owner = os.getenv("GITHUB_TRACE_OWNER_USER_ID")
-    if configured_owner and configured_owner != owner:
-        raise HTTPException(403, "Installation belongs to another workspace")
+    installation_id = result["installation"]
     with db() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(%s)", (result["account"],))
         saved = conn.execute("""INSERT INTO github_connections(installation,account,account_login,owner_user_id)
             VALUES (%s,%s,%s,%s) ON CONFLICT(installation) DO UPDATE SET verified_at=now()
             WHERE github_connections.owner_user_id=excluded.owner_user_id RETURNING installation""",
-            (data.installation_id, result["account"], result["account_login"], owner)).fetchone()
+            (installation_id, result["account"], result["account_login"], owner)).fetchone()
         if not saved:
             raise HTTPException(409, "Installation already linked")
         conn.execute("""UPDATE github_receipts SET owner_user_id=%s
                      WHERE owner_user_id IS NULL AND account=%s AND installation=%s""",
-                     (owner,result["account"],data.installation_id))
+                     (owner,result["account"],installation_id))
     return {"status": "VERIFIED"}
 
 
 @router.post("/github/verify")
 def verify_github(request: Request):
     gcp.owner(request)
-    return github.dry_run()
+    return github.dry_run(request)
 
 
 @router.get("/gcp/projects")

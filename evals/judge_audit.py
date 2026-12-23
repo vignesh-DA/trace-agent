@@ -8,7 +8,7 @@ def test_network_boundary():
     assert set(services["api"]["networks"]).isdisjoint(
         {"sim_control_net", "target_net"}
     )
-    assert set(services["gateway"]["networks"]) == {"gateway_net", "target_net"}
+    assert set(services["gateway"]["networks"]) == {"gateway_net", "target_net", "connector_egress"}
     s = services["sandbox"]
     assert s["network_mode"] == "none" and s["read_only"] and s["cap_drop"] == ["ALL"]
     assert s["user"] == "10001:10001" and s["security_opt"] == [

@@ -23,7 +23,7 @@ class Repository(BaseModel):
 
 
 class Callback(BaseModel):
-    installation: PositiveInt
+    installation: int = Field(default=0, ge=0)
     code: SecretStr
 
 
@@ -101,14 +101,17 @@ def github_callback(data: Callback):
         raise HTTPException(403, "GitHub authorization expired")
     headers = {"Authorization": "Bearer " + auth["access_token"]}
     identity = provider_json("GET", "https://api.github.com/user", headers=headers)
+    matches = []
     for page in range(1, 51):
         body = provider_json("GET", "https://api.github.com/user/installations", headers=headers,
                              params={"per_page": 100, "page": page})
         installs = body.get("installations", [])
         for item in installs:
-            if (item["id"] == data.installation and item.get("app_slug") == slug
+            if ((not data.installation or item["id"] == data.installation) and item.get("app_slug") == slug
                     and item["account"]["id"] == identity["id"] and not item.get("suspended_at")):
-                return {"account": item["account"]["id"], "account_login": item["account"]["login"]}
+                matches.append({"account": item["account"]["id"], "account_login": item["account"]["login"], "installation":item["id"]})
         if len(installs) < 100:
             break
-    raise HTTPException(403, "Installation unavailable to this GitHub user")
+    if len(matches) == 1:
+        return matches[0]
+    raise HTTPException(403, "Install the GitHub App on your account before connecting")

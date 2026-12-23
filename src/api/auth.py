@@ -58,14 +58,6 @@ async def enforce_owner(request: Request, call_next):
                                      ("POST", "/api/v1/github/select"),
                                      ("POST", "/api/v1/github/dry-run"),
                                      ("POST", "/api/v1/connections/github/verify")}:
-            if owner != os.getenv("GITHUB_TRACE_OWNER_USER_ID"):
-                if os.getenv("GITHUB_TRACE_OWNER_USER_ID") or not os.getenv("GITHUB_ACCOUNT_ID", "").isdecimal():
-                    return JSONResponse({"detail": "GitHub workspace is not linked to this account"}, status_code=404)
-                with db() as conn:
-                    linked = conn.execute("SELECT 1 FROM github_connections WHERE owner_user_id=%s AND account=%s",
-                                          (owner, int(os.getenv("GITHUB_ACCOUNT_ID") or 0))).fetchone()
-                if not linked:
-                    return JSONResponse({"detail": "GitHub workspace is not linked to this account"}, status_code=404)
             return await call_next(request)
         base = "/api/v1/incidents"
         if (request.method, path) == ("GET", "/api/v1/me"):

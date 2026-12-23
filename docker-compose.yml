@@ -56,7 +56,7 @@ services:
       GITHUB_APP_CLIENT_ID: ${GITHUB_APP_CLIENT_ID:-}
       GITHUB_APP_CLIENT_SECRET: ${GITHUB_APP_CLIENT_SECRET:-}
       GITHUB_APP_SLUG: ${GITHUB_APP_SLUG:-}
-    networks: [gateway_net,target_net]
+    networks: [gateway_net,target_net,connector_egress]
     depends_on: {simulator: {condition: service_completed_successfully}, evidence-store: {condition: service_healthy}}
     volumes: [reader:/reader:ro, broker:/run/broker, audit:/audit, connector_control:/run/connector-control]
     command: python -m src.gateway.main
@@ -131,6 +131,7 @@ networks:
   ledger_net: {internal: true}
   gateway_net: {internal: true}
   target_net: {internal: true}
+  connector_egress: {}
   sim_control_net: {internal: true}
 volumes:
   trace: {}

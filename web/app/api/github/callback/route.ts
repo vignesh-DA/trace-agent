@@ -12,12 +12,13 @@ export async function GET(request: NextRequest) {
     response.cookies.delete("trace_github_setup")
     return response
   }
-  if (!/^[\w-]{32,128}$/.test(state) || !/^\d+$/.test(installation || "")) return back("restart")
+  if (!/^[\w-]{32,128}$/.test(state) || (installation && !/^\d+$/.test(installation))) return back("restart")
   const {getToken} = await auth()
   const token = await getToken()
   if (!token) return back("restart")
   const code = params.get("code")
   if (!code) {
+    if (!installation) return back("restart")
     const client = process.env.GITHUB_APP_CLIENT_ID
     if (!client) return back("configuration")
     const url = new URL("https://github.com/login/oauth/authorize")
@@ -31,6 +32,6 @@ export async function GET(request: NextRequest) {
   }
   const result = await fetch("http://api:8000/api/v1/connections/github/callback",{method:"POST",
     headers:{"content-type":"application/json",authorization:"Bearer "+token},cache:"no-store",
-    body:JSON.stringify({code,state,installation_id:installation})})
+    body:JSON.stringify({code,state,installation_id:installation ? Number(installation) : 0})})
   return back(result.ok ? "linked" : "restart")
 }

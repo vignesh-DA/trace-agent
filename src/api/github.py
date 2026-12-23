@@ -43,14 +43,26 @@ class Selection(BaseModel):
 def config():
     slug = os.getenv("GITHUB_APP_SLUG", "")
     owner = os.getenv("GITHUB_ACCOUNT_ID", "")
-    ready = bool(re.fullmatch(r"[a-z0-9-]+", slug) and owner.isdecimal()
-                 and os.getenv("GITHUB_WEBHOOK_SECRET"))
+    ready = bool(re.fullmatch(r"[a-z0-9-]+", slug) and os.getenv("GITHUB_WEBHOOK_SECRET"))
     return (int(owner) if owner.isdecimal() else 0,
             f"https://github.com/apps/{slug}/installations/new" if ready else None)
 
 
-def status():
-    account, url = config()
+def account_for_request(request):
+    from src.api.auth import enabled
+    if not enabled():
+        return config()[0]
+    owner = getattr(request.state, "owner", None)
+    if not owner:
+        raise HTTPException(401, "Sign in required")
+    with db() as conn:
+        row = conn.execute("SELECT account FROM github_connections WHERE owner_user_id=%s",
+                           (owner,)).fetchone()
+    return row[0] if row else None
+
+
+def status(request: Request):
+    account, url = account_for_request(request), config()[1]
     with db() as conn:
         repos = conn.execute("SELECT installation,repo,name,selected FROM github_repos WHERE account=%s ORDER BY name",
                              (account,)).fetchall()
@@ -67,25 +79,27 @@ def status():
             "activity":[dict(zip(("event","sha","ref","run_id","attempt","status","conclusion","received_at"),r)) for r in activity]}
 
 
-def dry_run():
+def dry_run(request: Request):
     """Inspect the selected repository with a short-lived, read-only installation token."""
     from src.api.auth import enabled
-    from src.api.connector_rpc import request
+    from src.api.connector_rpc import request as connector_request
 
     if not enabled():
         raise HTTPException(403, "Clerk authentication is required for repository checks")
 
-    account, _ = config()
+    account = account_for_request(request)
     with db() as conn:
         row = conn.execute("SELECT installation,repo FROM github_repos WHERE account=%s AND selected",
                            (account,)).fetchone()
     if not row:
         raise HTTPException(409, "Select a repository first")
-    return request("github/read", installation=row[0], repo=row[1])
+    return connector_request("github/read", installation=row[0], repo=row[1])
 
 
-def select_repo(selection: Selection):
-    account, _ = config()
+def select_repo(selection: Selection, request: Request):
+    account = account_for_request(request)
+    if account is None:
+        raise HTTPException(404, "GitHub installation not linked")
     with db() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(%s)",(account,))
         conn.execute("UPDATE github_repos SET selected=false WHERE account=%s AND selected",(account,))
@@ -96,18 +110,19 @@ def select_repo(selection: Selection):
 
 
 def record(delivery, event, payload):
-    account, _ = config()
     installation = int(payload["installation"]["id"])
     action = payload.get("action")
     lifecycle = event in ("installation","installation_repositories")
     if lifecycle:
-        owner = payload["installation"]["account"]["id"]
+        account = payload["installation"]["account"]["id"]
     else:
-        owner = payload["repository"]["owner"]["id"]
-    if owner != account:
-        return {"status":"ignored"}
+        account = payload["repository"]["owner"]["id"]
     with db() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(%s)",(account,))
+        binding = conn.execute("SELECT account FROM github_connections WHERE installation=%s",
+                               (installation,)).fetchone()
+        if binding and binding[0] != account:
+            return {"status":"ignored"}
         if not conn.execute("""INSERT INTO github_receipts(delivery,account,event,installation,owner_user_id)
                             VALUES (%s,%s,%s,%s,(SELECT owner_user_id FROM github_connections WHERE installation=%s AND account=%s))
                             ON CONFLICT DO NOTHING RETURNING delivery""",

@@ -2,6 +2,7 @@
 import {useEffect,useState} from "react"
 import {ReactFlow,Background,Controls,Position} from "@xyflow/react"
 import {ResponsiveContainer,AreaChart,Area,XAxis,YAxis,CartesianGrid,Tooltip} from "recharts"
+import WorkspaceHeader from "./workspace-header"
 
 type Item={evidence_id:string,content:string,source:string,event_time_utc:string,content_sha256:string,injection_flagged:boolean}
 type Edge={source:string,target:string,kind:string}
@@ -63,11 +64,17 @@ export default function Room({personal=false, initialId=""}:{personal?:boolean,i
  let row=0
  const nodes=relevant.map(i=>({id:i.evidence_id,sourcePosition:Position.Right,targetPosition:Position.Left,position:i.source==="logs"?{x:570,y:120}:i.source==="metrics_alerts"?{x:285,y:120}:{x:0,y:row++*110},data:{label:<><b>{i.source}</b><br/>{excerpt(i).slice(0,42)}<br/>{i.evidence_id.slice(0,11)}</>},style:{width:200,borderColor:"#9fb9ca",borderRadius:10}}))
  return <>
- <header><div className="wrap flex items-center justify-between"><strong><span>⌁</span> TRACE</strong><a href={personal?"/onboarding":"/github"}>{personal?"Connections":"GitHub activity"}</a><b className="safe">●　Read-only</b></div></header>
- <main className="wrap">
- <div className="flex flex-wrap justify-between items-center gap-4 my-8"><div><small>INVESTIGATION / {id}</small><h1>Incident overview</h1></div>
+ <WorkspaceHeader personal={personal}/>
+ <main className="dashboard-main">
+ <div className="dashboard-heading flex flex-wrap justify-between items-center gap-4"><div><small>INVESTIGATION /</small><h1>Incident overview</h1><p className="page-subtitle">Real-time view of active incidents, investigations, and resolution progress.</p></div>
  {!personal&&<form onSubmit={e=>{e.preventDefault();send()}}><input aria-label="Incident ID" value={draft} onChange={e=>edit(e.target.value)}/><button className="primary" disabled={busy}>Investigate →</button></form>}</div>
  <nav>{tabs.map((t,i)=><button key={t} className={tab===i?"active":""} onClick={()=>show(i)}>{t}</button>)}</nav>
+ <div className="dashboard-metrics">
+  <section className="metric-card"><span className="metric-icon">△</span><div><p>Open incidents</p><h2>{String(inbox.filter(x=>!["RESOLVED","CLOSED"].includes(x.status)).length).padStart(2,"0")}</h2></div></section>
+  <section className="metric-card metric-critical"><span className="metric-icon">♨</span><div><p>Current severity</p><h2>{data?.severity ?? "—"}</h2></div></section>
+  <section className="metric-card"><span className="metric-icon">▱</span><div><p>Services identified</p><h2>{data ? String(data.dependency_path?.length || 0).padStart(2,"0") : "—"}</h2></div></section>
+  <section className="metric-card"><span className="metric-icon">◷</span><div><p>Time to brief</p><h2>{typeof data?.intake_to_brief_seconds==="number" ? Math.round(data.intake_to_brief_seconds)+"s" : "—"}</h2></div></section>
+ </div>
  {data&&<div className="flex flex-wrap gap-4 bg-white border-b p-3 text-sm">
  <b>{data.read_only_attestation.status}</b>
  <span>{data.read_only_attestation.executed_writes} target writes</span>
@@ -77,17 +84,19 @@ export default function Room({personal=false, initialId=""}:{personal?:boolean,i
  <span>{data.usage_manifest.configuration.offline_mock_llm?"Offline mock":data.usage_manifest.models[0]?.version??"Deterministic"}</span>
  </div>}
  {error&&<p role="alert">{error}</p>}
- <div className="grid lg:grid-cols-[235px_1fr] gap-6 mt-6">
+ <div className="dashboard-content grid lg:grid-cols-[235px_1fr] gap-6 mt-6">
  <section className="h-fit"><small>INCIDENTS</small>{Array.from(new Set([...(personal?[]:["INC-01","INC-02","INC-03","INC-04"]),...inbox.map(x=>x.id)])).map(key=><button key={key} disabled={busy} className={"case "+(key===id?"chosen":"")} onClick={()=>{choose(key);show(0)}}>{key}<em>{inbox.find(x=>x.id===key)?.status??"READY"}</em></button>)}{personal&&!inbox.length&&<p>No incidents yet.</p>}</section>
  <div className="min-w-0 space-y-5">
  {!personal&&!data&&!busy&&<section><h2>{id} is ready for investigation</h2><p>Collect redacted telemetry and compare changes with the first failure.</p><button className="primary" onClick={()=>send()}>Investigate {id}</button></section>}
  {tab===0&&data&&<>
- <section className="hero"><small>{data.failure_domain} / {data.severity} / {data.triage}　 /　 VERSION {data.package_version}</small><h2>{data.root_cause??"Insufficient evidence"}</h2>
+ <div className="dashboard-primary"><section className="hero"><div className="incident-title"><span className="severity-chip">{data.severity}</span><h2>{data.root_cause??"Insufficient evidence"}</h2><span className="status-connected">●　{data.triage}</span></div><small>{data.failure_domain}　 /　 VERSION {data.package_version}</small>
  <p>{data.classification_basis}</p>{data.classification_citations?.map(badge)}
  {data.dependency_path?.length>0&&<p>{data.dependency_path.join(" ? ")} {data.dependency_citations.map(badge)}</p>}
  {data.missing_evidence.map((m:string)=><p key={m}>{m}</p>)}{data.citations.map(badge)}
- <div className="flex gap-8 flex-wrap mt-6"><div><small>CONFIDENCE</small><h3>{Math.round(data.confidence*100)}%</h3></div><div><small>EVIDENCE</small><h3>{items.length} records</h3></div><div><small>ACCESS AUDIT</small><h3>{data.read_only_attestation.status}</h3></div></div></section>
- <section><h2>Failure signal <small>UTC</small></h2><ResponsiveContainer width="100%" height={200}><AreaChart data={timeline}><CartesianGrid vertical={false} stroke="#e6edf4"/><XAxis dataKey="time"/><YAxis width={34}/><Tooltip/><Area dataKey="failures" strokeWidth={3} stroke="#007f79" fill="#dbf4f0"/></AreaChart></ResponsiveContainer></section></>}
+ <div className="flex gap-8 flex-wrap mt-6"><div><small>CONFIDENCE</small><h3>{Math.round(data.confidence*100)}%</h3></div><div><small>EVIDENCE</small><h3>{items.length} records</h3></div><div><small>ACCESS AUDIT</small><h3>{data.read_only_attestation.status}</h3></div></div>
+ <div className="incident-chart"><h2>Failure signal <small>UTC</small></h2><ResponsiveContainer width="100%" height={155}><AreaChart data={timeline}><CartesianGrid vertical={false} stroke="#e6edf4"/><XAxis dataKey="time"/><YAxis width={34}/><Tooltip/><Area dataKey="failures" strokeWidth={3} stroke="#007f79" fill="#dbf4f0"/></AreaChart></ResponsiveContainer></div></section>
+ <section className="live-signals"><h2>◉　Live signals</h2>{items.length ? items.slice(-5).reverse().map(i=><button key={i.evidence_id} className="signal-row" onClick={()=>open(i)}><span className="signal-dot">●</span><span><b>{i.source.replaceAll("_"," ")}</b><br/><small>{excerpt(i).slice(0,80)}</small></span><time>{stamp(i)}</time></button>) : <p>No evidence received yet.</p>}</section></div>
+ <section className="activity-timeline"><h2>◷　Incident activity timeline</h2><p>Key stages from detection to review.</p><div>{["Triage","Classification","Hypothesis","Tier A","Decision"].map(stage=>{const found=data.trace?.find((e:any)=>e.stage===stage);return <article key={stage}><span className={found?"timeline-done":"timeline-pending"}>{found?"✓":"○"}</span><b>{stage}</b><small>{found?"Recorded":"Pending"}</small></article>})}</div></section></>}
  {tab===1&&<><section><h2>Investigation trace {busy&&"· Live"}</h2>{(data?.trace??events).map((e:any,i:number)=><div key={i} className="line"><small>{String(i+1).padStart(2,"0")}</small> <b>{e.stage}</b> {e.source??e.decision} {e.status} {e.citations?.map(badge)}</div>)}</section>
  <section><h2>Hypothesis lab</h2>{data?.hypotheses.map((h:any,i:number)=><div className="line" key={i}><small>{h.status}</small> {h.claim} {h.citations.map(badge)}</div>)}</section></>}
  {tab===2&&data&&<section><h2>Evidence relationships</h2><div className="flex gap-4">{Object.keys(colors).map(k=><small key={k} style={{color:colors[k]}}>{k}</small>)}</div>
