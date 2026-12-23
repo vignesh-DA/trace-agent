@@ -22,6 +22,11 @@ CREATE TABLE IF NOT EXISTS github_repos(
  PRIMARY KEY(account,installation,repo));
 CREATE UNIQUE INDEX IF NOT EXISTS github_selected ON github_repos(account) WHERE selected;
 CREATE TABLE IF NOT EXISTS github_receipts(delivery uuid PRIMARY KEY, received_at timestamptz DEFAULT now());
+ALTER TABLE github_receipts ADD COLUMN IF NOT EXISTS account bigint;
+ALTER TABLE github_receipts ADD COLUMN IF NOT EXISTS event text;
+ALTER TABLE github_receipts ADD COLUMN IF NOT EXISTS owner_user_id text;
+ALTER TABLE github_receipts ADD COLUMN IF NOT EXISTS installation bigint;
+CREATE INDEX IF NOT EXISTS github_receipts_account_event ON github_receipts(account,event,received_at DESC);
 CREATE TABLE IF NOT EXISTS github_activity(delivery uuid PRIMARY KEY REFERENCES github_receipts,
  account bigint NOT NULL, installation bigint NOT NULL, repo bigint NOT NULL,
  event text NOT NULL, sha text NOT NULL, ref text NOT NULL, run_id bigint,
@@ -49,11 +54,34 @@ def status():
     with db() as conn:
         repos = conn.execute("SELECT installation,repo,name,selected FROM github_repos WHERE account=%s ORDER BY name",
                              (account,)).fetchall()
+        last_repository_delivery = conn.execute(
+            """SELECT max(received_at) FROM github_receipts WHERE account=%s
+               AND event IN ('installation','installation_repositories')""", (account,)
+        ).fetchone()[0]
         activity = conn.execute("""SELECT a.event,a.sha,a.ref,a.run_id,a.attempt,a.status,a.conclusion,a.received_at
             FROM github_activity a JOIN github_repos r USING(account,installation,repo)
             WHERE r.selected AND r.account=%s ORDER BY a.received_at DESC,a.delivery LIMIT 50""",(account,)).fetchall()
-    return {"install_url":url,"repositories":[dict(zip(("installation","repo","name","selected"),r)) for r in repos],
+    return {"install_url":url,"connected":bool(last_repository_delivery and repos),
+            "dry_run_configured":bool(os.getenv("GITHUB_APP_ID")),
+            "last_repository_delivery":last_repository_delivery,"repositories":[dict(zip(("installation","repo","name","selected"),r)) for r in repos],
             "activity":[dict(zip(("event","sha","ref","run_id","attempt","status","conclusion","received_at"),r)) for r in activity]}
+
+
+def dry_run():
+    """Inspect the selected repository with a short-lived, read-only installation token."""
+    from src.api.auth import enabled
+    from src.api.connector_rpc import request
+
+    if not enabled():
+        raise HTTPException(403, "Clerk authentication is required for repository checks")
+
+    account, _ = config()
+    with db() as conn:
+        row = conn.execute("SELECT installation,repo FROM github_repos WHERE account=%s AND selected",
+                           (account,)).fetchone()
+    if not row:
+        raise HTTPException(409, "Select a repository first")
+    return request("github/read", installation=row[0], repo=row[1])
 
 
 def select_repo(selection: Selection):
@@ -80,11 +108,14 @@ def record(delivery, event, payload):
         return {"status":"ignored"}
     with db() as conn:
         conn.execute("SELECT pg_advisory_xact_lock(%s)",(account,))
-        if not conn.execute("INSERT INTO github_receipts(delivery) VALUES (%s) ON CONFLICT DO NOTHING RETURNING delivery",
-                            (delivery,)).fetchone():
+        if not conn.execute("""INSERT INTO github_receipts(delivery,account,event,installation,owner_user_id)
+                            VALUES (%s,%s,%s,%s,(SELECT owner_user_id FROM github_connections WHERE installation=%s AND account=%s))
+                            ON CONFLICT DO NOTHING RETURNING delivery""",
+                            (delivery,account,event,installation,installation,account)).fetchone():
             return {"status":"duplicate"}
         if lifecycle:
             if event == "installation" and action in ("deleted","suspend"):
+                conn.execute("DELETE FROM github_connections WHERE installation=%s AND account=%s",(installation,account))
                 conn.execute("DELETE FROM github_repos WHERE account=%s AND installation=%s",(account,installation))
             for r in payload.get("repositories_removed",[]):
                 conn.execute("DELETE FROM github_repos WHERE account=%s AND installation=%s AND repo=%s",

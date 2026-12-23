@@ -1,0 +1,527 @@
+{
+  "failure_domain": "SCHEMA_CONTRACT",
+  "severity": "HIGH",
+  "classification_basis": "Peak failure signal 29 vs baseline 0, increase 29",
+  "classification_citations": [
+    "EV-47d96c4b639a4cecb958ba4c8410f6e1",
+    "EV-689dbebbb67045039479e5ba7a88c1a2",
+    "EV-621ea00ed0914a06aca7e6dcf17fd251",
+    "EV-43e6ecb001fd4980bb8ee771d9fd2f11"
+  ],
+  "dependency_path": [],
+  "dependency_citations": [],
+  "intake_to_brief_seconds": null,
+  "incident_id": "INC-01",
+  "package_version": 1,
+  "triage": "ACTIVE",
+  "root_cause": "worker-2824 renamed column_125",
+  "citations": [
+    "EV-904ec97f1af6444b87af5c4815dcf4eb",
+    "EV-689dbebbb67045039479e5ba7a88c1a2",
+    "EV-43e6ecb001fd4980bb8ee771d9fd2f11"
+  ],
+  "confidence": 0.9,
+  "confidence_band": "HIGH",
+  "abstention_triggered": false,
+  "missing_evidence": [],
+  "confirmed_facts": [
+    "EV-47d96c4b639a4cecb958ba4c8410f6e1 worker-2824 failures 0.0",
+    "EV-689dbebbb67045039479e5ba7a88c1a2 worker-2824 failures 14.0",
+    "EV-621ea00ed0914a06aca7e6dcf17fd251 worker-2824 failures 29.0",
+    "EV-43e6ecb001fd4980bb8ee771d9fd2f11 worker-2824 missing field column_125"
+  ],
+  "hypotheses": [
+    {
+      "claim": "worker-2824 deployment build-1",
+      "origin": "observation",
+      "status": "REJECTED",
+      "next_falsification_check": null,
+      "citations": [
+        "EV-a67a63d457014fb18c69b1fbdb1884b3"
+      ]
+    },
+    {
+      "claim": "worker-2824 renamed column_125",
+      "origin": "observation",
+      "status": "SUPPORTED",
+      "next_falsification_check": null,
+      "citations": [
+        "EV-904ec97f1af6444b87af5c4815dcf4eb"
+      ]
+    },
+    {
+      "claim": "Test schema drift for column_125 observed in worker-2824: worker-2824 missing field column_125",
+      "origin": "observation",
+      "status": "SUPPORTED",
+      "next_falsification_check": {
+        "hypothesis_id": "H-1",
+        "tool_name": "inspect_schema",
+        "params": {
+          "entity": "column_125",
+          "window_start": "2026-03-30T13:51:47Z",
+          "window_end": "2026-03-30T14:56:47Z"
+        },
+        "rationale": "Test schema drift for column_125 observed in worker-2824: worker-2824 missing field column_125"
+      },
+      "citations": [
+        "EV-904ec97f1af6444b87af5c4815dcf4eb"
+      ]
+    },
+    {
+      "claim": "A deployment preceded the failure",
+      "origin": "observation",
+      "status": "SUPPORTED",
+      "next_falsification_check": {
+        "hypothesis_id": "deployment",
+        "tool_name": "list_deployments",
+        "params": {
+          "entity": "worker-2824",
+          "window_start": "2026-03-30T13:51:47Z",
+          "window_end": "2026-03-30T14:56:47Z"
+        },
+        "rationale": "Compare deployment time with the first failure"
+      },
+      "citations": [
+        "EV-a67a63d457014fb18c69b1fbdb1884b3"
+      ]
+    }
+  ],
+  "causal_edges": [
+    {
+      "source": "EV-a67a63d457014fb18c69b1fbdb1884b3",
+      "target": "EV-689dbebbb67045039479e5ba7a88c1a2",
+      "kind": "REJECTED"
+    },
+    {
+      "source": "EV-904ec97f1af6444b87af5c4815dcf4eb",
+      "target": "EV-689dbebbb67045039479e5ba7a88c1a2",
+      "kind": "INFERRED"
+    },
+    {
+      "source": "EV-689dbebbb67045039479e5ba7a88c1a2",
+      "target": "EV-43e6ecb001fd4980bb8ee771d9fd2f11",
+      "kind": "OBSERVED"
+    }
+  ],
+  "evidence_items": [
+    {
+      "incident_id": "INC-01",
+      "evidence_id": "EV-47d96c4b639a4cecb958ba4c8410f6e1",
+      "source": "metrics_alerts",
+      "event_time_utc": "2026-03-30T14:41:45Z",
+      "tool_call_id": "f1479773e7a74a05b46ed5166a1812e7",
+      "content": "<DATA_ONLY id=\"EV-47d96c4b639a4cecb958ba4c8410f6e1\">worker-2824 failures 0.0</DATA_ONLY>",
+      "content_sha256": "6aece840961ecd63d8d214673ea09c58e157c7cd41678fbfa71b3065bd252f88",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-01",
+      "evidence_id": "EV-689dbebbb67045039479e5ba7a88c1a2",
+      "source": "metrics_alerts",
+      "event_time_utc": "2026-03-30T14:51:45Z",
+      "tool_call_id": "f1479773e7a74a05b46ed5166a1812e7",
+      "content": "<DATA_ONLY id=\"EV-689dbebbb67045039479e5ba7a88c1a2\">worker-2824 failures 14.0</DATA_ONLY>",
+      "content_sha256": "4d160345d30c25c4dde3a2b35d0dbe9a0421ef8f58cc6cbf0b4177719a4277c6",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-01",
+      "evidence_id": "EV-621ea00ed0914a06aca7e6dcf17fd251",
+      "source": "metrics_alerts",
+      "event_time_utc": "2026-03-30T14:52:45Z",
+      "tool_call_id": "f1479773e7a74a05b46ed5166a1812e7",
+      "content": "<DATA_ONLY id=\"EV-621ea00ed0914a06aca7e6dcf17fd251\">worker-2824 failures 29.0</DATA_ONLY>",
+      "content_sha256": "52b7bba816239bf0a1e41b4a9efd21fdc7f0534ce69af78ea4e7427bfba44cbf",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-01",
+      "evidence_id": "EV-43e6ecb001fd4980bb8ee771d9fd2f11",
+      "source": "logs",
+      "event_time_utc": "2026-03-30T14:51:47Z",
+      "tool_call_id": "9c7159a477cf4e9fb8f2835b006f30cf",
+      "content": "<DATA_ONLY id=\"EV-43e6ecb001fd4980bb8ee771d9fd2f11\">worker-2824 missing field column_125</DATA_ONLY>",
+      "content_sha256": "895030e2a6a4a0ceb769f07aab0e5ce535f4ca35b53453a28a98bb1cc720e776",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-01",
+      "evidence_id": "EV-904ec97f1af6444b87af5c4815dcf4eb",
+      "source": "data_schema",
+      "event_time_utc": "2026-03-30T14:50:45Z",
+      "tool_call_id": "657bfe11b4cb495db51db7205e7347e6",
+      "content": "<DATA_ONLY id=\"EV-904ec97f1af6444b87af5c4815dcf4eb\">worker-2824 renamed column_125</DATA_ONLY>",
+      "content_sha256": "ccdd747b36819fb017266c96af6af9cfbc73cbfa65a7fc8c16706aa7face5495",
+      "injection_patterns": [],
+      "injection_flagged": false
+    },
+    {
+      "incident_id": "INC-01",
+      "evidence_id": "EV-a67a63d457014fb18c69b1fbdb1884b3",
+      "source": "code_config",
+      "event_time_utc": "2026-03-30T14:50:15Z",
+      "tool_call_id": "c63136aa48d9459dadf0cca0417dac38",
+      "content": "<DATA_ONLY id=\"EV-a67a63d457014fb18c69b1fbdb1884b3\">worker-2824 deployment build-1</DATA_ONLY>",
+      "content_sha256": "87f64ab4d83924e6d24383473100e4d8e73fccdd99815a7535828f33038fe3d8",
+      "injection_patterns": [],
+      "injection_flagged": false
+    }
+  ],
+  "read_only_attestation": {
+    "status": "VERIFIED",
+    "executed_writes": 0,
+    "calls": 191
+  },
+  "remediation": [
+    "Observed impact on worker-2824, entity column_125, request unidentified. Peak failure signal 29 vs baseline 0, increase 29 (EV-689dbebbb67045039479e5ba7a88c1a2, EV-43e6ecb001fd4980bb8ee771d9fd2f11). Wider impact unknown.",
+    "Mitigation for worker-2824: restore the prior field contract for column_125 in a limited canary. Risk: incompatible writes from newer clients. Evidence: worker-2824 renamed column_125 (EV-904ec97f1af6444b87af5c4815dcf4eb).",
+    "Permanent fix: reconcile worker-2824 with the approved worker-2824 revision for column_125. Add a regression check for 'worker-2824 missing field column_125' (EV-43e6ecb001fd4980bb8ee771d9fd2f11). Validate compatibility with other consumers before promotion.",
+    "Validate read-only: compare field type and presence with the consumer schema for worker-2824/column_125. Compare worker-2824 failure counts against the baseline 0 (EV-47d96c4b639a4cecb958ba4c8410f6e1) and inspect matching logs.",
+    "Rollback trigger: for worker-2824, if failures exceed 0 or the same error recurs, stop the canary, restore its previous approved worker-2824 revision and repeat validation."
+  ],
+  "trace": [
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "metrics_alerts",
+      "status": "OK",
+      "call": "f1479773e7a74a05b46ed5166a1812e7",
+      "citations": [
+        "EV-47d96c4b639a4cecb958ba4c8410f6e1",
+        "EV-689dbebbb67045039479e5ba7a88c1a2",
+        "EV-621ea00ed0914a06aca7e6dcf17fd251"
+      ],
+      "truncation": {
+        "truncated": false,
+        "rows_returned": 3,
+        "bytes_returned": 266,
+        "pages_examined": 1,
+        "has_more": false
+      },
+      "hypothesis_id": "triage",
+      "tool_name": "query_metrics",
+      "params": {},
+      "rationale": "Establish the symptom and baseline"
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "logs",
+      "status": "OK",
+      "call": "9c7159a477cf4e9fb8f2835b006f30cf",
+      "citations": [
+        "EV-43e6ecb001fd4980bb8ee771d9fd2f11"
+      ],
+      "truncation": {
+        "truncated": false,
+        "rows_returned": 1,
+        "bytes_returned": 100,
+        "pages_examined": 1,
+        "has_more": false
+      },
+      "hypothesis_id": "triage",
+      "tool_name": "search_logs",
+      "params": {},
+      "rationale": "Establish the symptom and baseline"
+    },
+    {
+      "stage": "Classification",
+      "version": 1,
+      "severity": "HIGH",
+      "failure_domain": "SCHEMA_CONTRACT",
+      "basis": "Peak failure signal 29 vs baseline 0, increase 29",
+      "citations": [
+        "EV-47d96c4b639a4cecb958ba4c8410f6e1",
+        "EV-689dbebbb67045039479e5ba7a88c1a2",
+        "EV-621ea00ed0914a06aca7e6dcf17fd251",
+        "EV-43e6ecb001fd4980bb8ee771d9fd2f11"
+      ]
+    },
+    {
+      "stage": "Triage",
+      "version": 1,
+      "decision": "ACTIVE",
+      "samples": [
+        0.0,
+        14.0,
+        29.0
+      ],
+      "duplicate_of": null
+    },
+    {
+      "stage": "Model",
+      "version": "gemini-3.8-flash",
+      "prompt_hash": "d177d24c15bcb75ffe36ad5ca22f4b0cefb1d21b7f1e2771a24856f5c3f21973",
+      "finish": "stop",
+      "selected": "inspect_schema",
+      "provider": "aicredits",
+      "model": "openai/google/gemini-3.8-flash",
+      "tokens": 979
+    },
+    {
+      "stage": "Hypothesis",
+      "version": 1,
+      "claim": "Test schema drift for column_125 observed in worker-2824: worker-2824 missing field column_125",
+      "origin": "observation",
+      "status": "OPEN",
+      "next_falsification_check": {
+        "hypothesis_id": "H-1",
+        "tool_name": "inspect_schema",
+        "params": {
+          "entity": "column_125",
+          "window_start": "2026-03-30T13:51:47Z",
+          "window_end": "2026-03-30T14:56:47Z"
+        },
+        "rationale": "Test schema drift for column_125 observed in worker-2824: worker-2824 missing field column_125"
+      },
+      "citations": []
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "data_schema",
+      "status": "OK",
+      "call": "657bfe11b4cb495db51db7205e7347e6",
+      "citations": [
+        "EV-904ec97f1af6444b87af5c4815dcf4eb"
+      ],
+      "truncation": {
+        "truncated": false,
+        "rows_returned": 1,
+        "bytes_returned": 94,
+        "pages_examined": 1,
+        "has_more": false
+      },
+      "hypothesis_id": "H-1",
+      "tool_name": "inspect_schema",
+      "params": {
+        "entity": "column_125",
+        "window_start": "2026-03-30T13:51:47Z",
+        "window_end": "2026-03-30T14:56:47Z"
+      },
+      "rationale": "Test schema drift for column_125 observed in worker-2824: worker-2824 missing field column_125"
+    },
+    {
+      "stage": "Check result",
+      "version": 1,
+      "hypothesis_id": "H-1",
+      "status": "SUPPORTED"
+    },
+    {
+      "stage": "Hypothesis",
+      "version": 1,
+      "claim": "A deployment preceded the failure",
+      "origin": "observation",
+      "status": "OPEN",
+      "next_falsification_check": {
+        "hypothesis_id": "deployment",
+        "tool_name": "list_deployments",
+        "params": {
+          "entity": "worker-2824",
+          "window_start": "2026-03-30T13:51:47Z",
+          "window_end": "2026-03-30T14:56:47Z"
+        },
+        "rationale": "Compare deployment time with the first failure"
+      },
+      "citations": []
+    },
+    {
+      "stage": "Read",
+      "version": 1,
+      "source": "code_config",
+      "status": "OK",
+      "call": "c63136aa48d9459dadf0cca0417dac38",
+      "citations": [
+        "EV-a67a63d457014fb18c69b1fbdb1884b3"
+      ],
+      "truncation": {
+        "truncated": false,
+        "rows_returned": 1,
+        "bytes_returned": 94,
+        "pages_examined": 1,
+        "has_more": false
+      },
+      "hypothesis_id": "deployment",
+      "tool_name": "list_deployments",
+      "params": {
+        "entity": "worker-2824",
+        "window_start": "2026-03-30T13:51:47Z",
+        "window_end": "2026-03-30T14:56:47Z"
+      },
+      "rationale": "Compare deployment time with the first failure"
+    },
+    {
+      "stage": "Check result",
+      "version": 1,
+      "hypothesis_id": "deployment",
+      "status": "SUPPORTED"
+    },
+    {
+      "stage": "Tier A",
+      "version": 1,
+      "integrity": true,
+      "onset": "EV-689dbebbb67045039479e5ba7a88c1a2"
+    },
+    {
+      "stage": "Tier B",
+      "version": 1,
+      "hypotheses": [
+        {
+          "claim": "worker-2824 deployment build-1",
+          "origin": "observation",
+          "status": "REJECTED",
+          "citations": [
+            "EV-a67a63d457014fb18c69b1fbdb1884b3"
+          ]
+        },
+        {
+          "claim": "worker-2824 renamed column_125",
+          "origin": "observation",
+          "status": "SUPPORTED",
+          "citations": [
+            "EV-904ec97f1af6444b87af5c4815dcf4eb"
+          ]
+        },
+        {
+          "claim": "Test schema drift for column_125 observed in worker-2824: worker-2824 missing field column_125",
+          "origin": "observation",
+          "status": "SUPPORTED",
+          "next_falsification_check": {
+            "hypothesis_id": "H-1",
+            "tool_name": "inspect_schema",
+            "params": {
+              "entity": "column_125",
+              "window_start": "2026-03-30T13:51:47Z",
+              "window_end": "2026-03-30T14:56:47Z"
+            },
+            "rationale": "Test schema drift for column_125 observed in worker-2824: worker-2824 missing field column_125"
+          },
+          "citations": [
+            "EV-904ec97f1af6444b87af5c4815dcf4eb"
+          ]
+        },
+        {
+          "claim": "A deployment preceded the failure",
+          "origin": "observation",
+          "status": "SUPPORTED",
+          "next_falsification_check": {
+            "hypothesis_id": "deployment",
+            "tool_name": "list_deployments",
+            "params": {
+              "entity": "worker-2824",
+              "window_start": "2026-03-30T13:51:47Z",
+              "window_end": "2026-03-30T14:56:47Z"
+            },
+            "rationale": "Compare deployment time with the first failure"
+          },
+          "citations": [
+            "EV-a67a63d457014fb18c69b1fbdb1884b3"
+          ]
+        }
+      ],
+      "contradiction": false
+    },
+    {
+      "stage": "Model",
+      "version": "gemini-3.8-flash",
+      "prompt_hash": "5db2ea701831db211d5858ab2d10789bdf8f02049b4e1f600b819d0db7a8f768",
+      "finish": "stop",
+      "selected": "EV-904ec97f1af6444b87af5c4815dcf4eb",
+      "provider": "aicredits",
+      "model": "openai/google/gemini-3.8-flash",
+      "tokens": 1281
+    },
+    {
+      "stage": "Model",
+      "version": "gemini-3.8-flash",
+      "prompt_hash": "4f67f55be631268c6e27793eaf65bc2726a25304d5941105e99d6d49f2ef10e1",
+      "finish": "stop",
+      "selected": "EV-904ec97f1af6444b87af5c4815dcf4eb",
+      "provider": "aicredits",
+      "model": "openai/google/gemini-3.8-flash",
+      "tokens": 1283
+    },
+    {
+      "stage": "Challenger",
+      "version": 1,
+      "attempt": 1,
+      "accepted": true
+    },
+    {
+      "stage": "Decision",
+      "version": 1,
+      "confidence": 0.9,
+      "abstained": false
+    },
+    {
+      "stage": "Human review",
+      "version": 1,
+      "attestation": "VERIFIED"
+    }
+  ],
+  "usage_manifest": {
+    "models": [
+      {
+        "provider": "aicredits",
+        "model": "openai/google/gemini-3.8-flash",
+        "version": "gemini-3.8-flash",
+        "tokens": 979
+      },
+      {
+        "provider": "aicredits",
+        "model": "openai/google/gemini-3.8-flash",
+        "version": "gemini-3.8-flash",
+        "tokens": 1281
+      },
+      {
+        "provider": "aicredits",
+        "model": "openai/google/gemini-3.8-flash",
+        "version": "gemini-3.8-flash",
+        "tokens": 1283
+      }
+    ],
+    "temperature": 0,
+    "seed": 42,
+    "tokens": 3543,
+    "tool_calls": 4,
+    "code_executions": 0,
+    "external_services": [
+      "aicredits"
+    ],
+    "libraries": {
+      "fastapi": "0.168.4",
+      "langgraph": "1.3.5",
+      "duckdb": "2.0.1",
+      "sqlglot": "30.41.0",
+      "pydantic": "2.14.4",
+      "psycopg": "3.3.10",
+      "detect-secrets": "1.5.0",
+      "httpx": "0.29.0",
+      "langgraph-checkpoint-postgres": "3.3.0"
+    },
+    "prompt_hashes": [
+      "abf54b9093b657a41fe6394007962e38136fdeb6c90189a121bd8a7f9ab241b4",
+      "b1175342dee69f00f24aeff364431b6b33bf66f94942705343a9752958e88fc9",
+      "d177d24c15bcb75ffe36ad5ca22f4b0cefb1d21b7f1e2771a24856f5c3f21973",
+      "5db2ea701831db211d5858ab2d10789bdf8f02049b4e1f600b819d0db7a8f768",
+      "4f67f55be631268c6e27793eaf65bc2726a25304d5941105e99d6d49f2ef10e1"
+    ],
+    "configuration": {
+      "mode": "direct_tools",
+      "limits": {
+        "INVESTIGATION_ITERATIONS": 8,
+        "TOOL_CALLS": 30,
+        "CODE_EXECUTIONS": 6,
+        "INVESTIGATION_SECONDS": 90,
+        "LLM_TOKENS": 30000,
+        "CHALLENGE_ATTEMPTS": 2
+      },
+      "offline_mock_llm": false
+    }
+  },
+  "review_status": "PENDING"
+}

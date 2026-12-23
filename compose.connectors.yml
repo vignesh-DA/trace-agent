@@ -1,0 +1,5 @@
+services:
+  gateway:
+    networks: [gateway_net, target_net, connector_egress]
+networks:
+  connector_egress: {}

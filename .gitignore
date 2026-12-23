@@ -1,4 +1,5 @@
 .env
+.env.local
 .venv/
 __pycache__/
 .pytest_cache/
@@ -10,3 +11,4 @@ exports/
 .playwright-cli/
 
 .env.example
+/_refs/

@@ -21,10 +21,11 @@ CREATE TABLE IF NOT EXISTS intake_dispatch(incident_id text PRIMARY KEY REFERENC
 """
 
 
-def attach(alert):
+def attach(alert, owner=None):
     data = alert.model_dump(mode="json")
     # Keep raw identifiers for idempotency as digests. All free text in stored payloads is sanitized.
-    event_key = hashlib.sha256(alert.provider_event_id.encode()).hexdigest()
+    reference = alert.provider_event_id if owner is None else f"{len(owner)}:{owner}{alert.provider_event_id}"
+    event_key = hashlib.sha256(reference.encode()).hexdigest()
 
     def sanitize(value):
         if isinstance(value, dict):
@@ -44,20 +45,22 @@ def attach(alert):
     with db() as c:
         c.execute("SELECT pg_advisory_xact_lock(78541012)")
         old = c.execute(
-            "SELECT incident_id FROM incident_alerts WHERE provider=%s AND provider_event_id=%s",
-            (alert.provider, event_key),
+            """SELECT a.incident_id FROM incident_alerts a JOIN incidents i ON i.id=a.incident_id
+               WHERE a.provider=%s AND a.provider_event_id=%s AND i.owner_user_id IS NOT DISTINCT FROM %s""",
+            (alert.provider, event_key, owner),
         ).fetchone()
         if old:
             return {"incident_id": old[0], "triage": "DUPLICATE", "dispatch": False}
         t = alert.source_timestamp_utc
         parent = c.execute(
             """SELECT a.incident_id FROM incident_alerts a JOIN incidents i ON i.id=a.incident_id
-        WHERE i.status IN ('RUNNING','PENDING','RESOLUTION_REPORTED') AND a.environment=%s
+        WHERE i.owner_user_id IS NOT DISTINCT FROM %s
+        AND i.status IN ('RUNNING','PENDING','RESOLUTION_REPORTED') AND a.environment=%s
         AND a.source_time BETWEEN %s AND %s
         AND (a.service=%s OR a.dependency=%s OR a.service=%s OR a.dependency=%s)
         ORDER BY abs(extract(epoch from (a.source_time-%s))),a.incident_id LIMIT 1""",
             (
-                alert.environment,
+                owner, alert.environment,
                 t - timedelta(minutes=5),
                 t + timedelta(minutes=5),
                 alert.service,
@@ -71,8 +74,8 @@ def attach(alert):
         resolved = alert.state == "RESOLVED"
         if not parent:
             c.execute(
-                "INSERT INTO incidents(id,status) VALUES(%s,%s)",
-                (key, "RESOLUTION_REPORTED" if resolved else "RUNNING"),
+                "INSERT INTO incidents(id,status,owner_user_id) VALUES(%s,%s,%s)",
+                (key, "RESOLUTION_REPORTED" if resolved else "RUNNING", owner),
             )
         c.execute(
             """INSERT INTO incident_alerts(provider,provider_event_id,incident_id,environment,

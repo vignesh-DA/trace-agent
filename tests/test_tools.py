@@ -4,7 +4,7 @@ from src.simulator.cli import scenarios
 
 
 def test_discovery():
-    assert len(TOOLS) == 22
+    assert len(TOOLS) == 27
     for name in TOOLS:
         assert any(s.startswith(name + "(") for s in signatures(name))
 

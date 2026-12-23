@@ -7,6 +7,8 @@ COPY src/core/schemas.py src/core/schemas.py
 COPY src/security src/security
 COPY src/sandbox src/sandbox
 COPY src/gateway src/gateway
+USER root
+RUN install -d -o 10001 -g 10001 /run/connector-control
 COPY evals/isolation.py evals/isolation.py
 USER 10001:10001
 FROM app AS sandbox

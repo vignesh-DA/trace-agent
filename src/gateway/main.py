@@ -17,9 +17,12 @@ from pydantic import AwareDatetime
 
 from src.core.schemas import ID, Group, TruncationMeta
 from src.gateway.tools import TOOLS, records, scoped_sql, signatures, telemetry
+from src.gateway import gcp
 from src.security.gateway_guards import attest, guard, mint, source_error
 
 app = FastAPI()
+
+
 SQL = guard(
     "SELECT payload FROM ro_views.events WHERE incident_id = %s AND source = %s LIMIT 1"
 )
@@ -186,14 +189,28 @@ def collect(
             else:
                 remote = bool(os.getenv("TRACE_TELEMETRY_URL"))
                 row = None if remote else db.execute(SQL, (incident, source)).fetchone()
+                body = {}
                 scope = None
-                if not row and incident.startswith("INC-") and len(incident) == 36:
+                if incident.startswith("INC-") and len(incident) == 36:
                     scope = (
                         httpx.get(f"http://evidence-store:8020/scope/{incident}")
                         .raise_for_status()
                         .json()
                     )
-                    if scope and not remote:
+                    if scope.get("personal"):
+                        if not scope.get("gcp") or (service and service != scope["service"]):
+                            raise PermissionError
+                        from google.auth.exceptions import GoogleAuthError
+                        from requests.exceptions import RequestException, HTTPError
+                        try:
+                            body = gcp.read(scope["gcp"], name, scope, start, end, level, substring, offset, query)
+                        except HTTPError as exc:
+                            raise httpx.HTTPStatusError("GCP request failed", request=httpx.Request("GET","https://googleapis.com"),
+                                response=httpx.Response(exc.response.status_code)) from None
+                        except (GoogleAuthError, RequestException):
+                            raise ValueError("GCP unavailable") from None
+                        remote = True
+                    elif scope and not remote and not row:
                         row = db.execute(
                             SQL,
                             (
@@ -201,8 +218,9 @@ def collect(
                                 source,
                             ),
                         ).fetchone()
-                body = row[0] if row else {}
-                if remote:
+                if not (scope or {}).get("personal"):
+                    body = row[0] if row else {}
+                if remote and not (scope or {}).get("personal"):
                     if not scope or (service and service != scope["service"]):
                         raise PermissionError
                     body = telemetry(scope, name, query, start, end, service, level, substring, offset)
@@ -356,6 +374,11 @@ def check(incident: ID):
 
 
 if __name__ == "__main__":
+    from src.gateway.connector_control import control
+    control_socket = Path("/run/connector-control/control.sock")
+    control_socket.unlink(missing_ok=True)
+    threading.Thread(target=uvicorn.run, args=(control,),
+                     kwargs={"uds": str(control_socket), "access_log": False}, daemon=True).start()
     socket = Path("/run/broker/broker.sock")
     socket.unlink(missing_ok=True)
     threading.Thread(

@@ -1,4 +1,5 @@
 import html
+import math
 from importlib.metadata import version
 
 from src.core.memory import retrieve
@@ -9,9 +10,37 @@ from src.core.store import Jsonb, db, event, ledger
 from src.graph.workflow import LIMITS, attestation, plain
 
 
+def recovery_criteria(items, onset):
+    series = plain(onset).rsplit(" ", 1)[0]
+    samples = []
+    for item in items:
+        if item["source"] != "metrics_alerts":
+            continue
+        metric = Evidence.model_validate(item)
+        if metric.injection_flagged or metric.event_time_utc >= onset.event_time_utc:
+            continue
+        name, _, value = plain(metric).rpartition(" ")
+        if name != series:
+            continue
+        try:
+            measured = float(value)
+        except ValueError:
+            continue
+        if math.isfinite(measured):
+            samples.append((metric.event_time_utc, measured, metric.evidence_id))
+    if samples:
+        _, value, ref = max(samples)
+        return f"baseline {value:g} ({ref})", f"failures exceed {value:g} or the same error recurs"
+    return (
+        f"baseline unavailable — verify against pre-incident window "
+        f"(no earlier measured sample for the series cited by {onset.evidence_id})",
+        "the same error recurs",
+    )
+
+
 def markdown(p):
     lines = [
-        f"# TRACE · {p.incident_id} · v{p.package_version}",
+        f"# TRACE Â· {p.incident_id} Â· v{p.package_version}",
         f"{p.triage} / {p.review_status} / {p.read_only_attestation.status}",
         f"{p.failure_domain} / {p.severity} ? {html.escape(p.classification_basis)}",
         " ".join(p.classification_citations),
@@ -60,20 +89,13 @@ def compile_package(s):
             "pipelines_storage": ("isolate the failing partition and use the last complete snapshot", "stale reads or duplicate processing", "compare watermark lag, row counts and duplicate counts"),
             "code_config": ("stage the previous working configuration", "reintroducing earlier configuration defects", "compare revision-level error counts and dependency timeouts"),
         }[cause.source]
-        baseline = next(
-            (
-                plain(Evidence.model_validate(i)).split()[-1]
-                for i in s["items"]
-                if i["source"] == "metrics_alerts"
-            ),
-            "0",
-        )
+        baseline, trigger = recovery_criteria(s["items"], metric)
         plan = [
             f"Observed impact on {route}, entity {entity}, request {request or 'unidentified'}. {s.get('classification_basis', '')} ({metric.evidence_id}, {log.evidence_id}). Wider impact unknown.",
             f"Mitigation for {owner}: {action} for {entity} in a limited canary. Risk: {hazard}. Evidence: {plain(cause)} ({cause.evidence_id}).",
             f"Permanent fix: reconcile {component} with the approved {owner} revision for {entity}. Add a regression check for '{symptom}' ({log.evidence_id}). Validate compatibility with other consumers before promotion.",
-            f"Validate read-only: {validation} for {owner}/{entity}. Compare {component} failure counts against baseline {baseline} ({metric.evidence_id}) and inspect matching logs.",
-            f"Rollback trigger: if {component} failures exceed {baseline} or the same error recurs, stop the canary, restore its previous approved {owner} revision and repeat validation.",
+            f"Validate read-only: {validation} for {owner}/{entity}. Compare {component} failure counts against the {baseline} and inspect matching logs.",
+            f"Rollback trigger: for {component}, if {trigger}, stop the canary, restore its previous approved {owner} revision and repeat validation.",
         ]
     if s["triage"] in ("DUPLICATE", "FALSE_ALARM"):
         plan = ["Review the correlation and retain the alert record."]

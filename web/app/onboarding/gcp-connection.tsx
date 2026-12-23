@@ -1,0 +1,78 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import {useUser} from "@clerk/nextjs"
+
+type Connection = {id: string, project_id: string, region: string, checks:Record<string,string>, status: string, last_error?: string}
+
+export default function GcpConnection() {
+  const [project, setProject] = useState("")
+  const [region, setRegion] = useState("us-central1")
+  const {user} = useUser()
+  const [projects,setProjects] = useState<string[]>([])
+  const [connections, setConnections] = useState<Connection[]>([])
+  const [secret, setSecret] = useState<{connection_id:string, webhook_username:string, webhook_password:string}>()
+  const [message, setMessage] = useState("")
+  const [origin, setOrigin] = useState("")
+
+  async function refresh() {
+    const response = await fetch("/api/v1/connections/gcp", {cache:"no-store"})
+    if (response.ok) setConnections(await response.json())
+  }
+  useEffect(() => {
+    setOrigin(window.location.origin)
+    void refresh()
+    fetch("/api/v1/connections/gcp/projects",{cache:"no-store"}).then(async r=>{
+      if(r.ok) {const ids:string[]=await r.json(); setProjects(ids); setProject(ids[0] || ""); if(!ids.length)setMessage("No accessible projects.")}
+      else setMessage("Authorize Google Cloud to discover projects.")
+    }).catch(()=>setMessage("Project discovery unavailable."))
+  }, [])
+
+  async function authorizeGoogle() {
+    const options = {additionalScopes:["https://www.googleapis.com/auth/cloud-platform.read-only"],redirectUrl:window.location.origin+"/onboarding"}
+    try {
+      const existing = user?.externalAccounts.find(a=>a.provider==="google")
+      const account = existing ? await existing.reauthorize(options) : await user?.createExternalAccount({strategy:"oauth_google",...options})
+      const url=account?.verification?.externalVerificationRedirectURL
+      if(url) window.location.assign(url.toString())
+      else setMessage("Google authorization unavailable.")
+    } catch {setMessage("Google authorization failed. Check the Google connection settings in Clerk.")}
+  }
+
+  async function create(event: React.FormEvent) {
+    event.preventDefault()
+    const response = await fetch("/api/v1/connections/gcp", {method:"POST",
+      headers:{"content-type":"application/json"},
+      body:JSON.stringify({project_id:project, region})})
+    if (!response.ok) { setMessage("Connection could not be created (" + response.status + ")"); return }
+    const created = await response.json()
+    setSecret(created)
+    setMessage("Save the webhook password now. It is shown once.")
+    await verify(created.connection_id)
+  }
+  async function verify(id: string) {
+    setMessage("Checking read-only access…")
+    const response = await fetch("/api/v1/connections/gcp/verify", {method:"POST",
+      headers:{"content-type":"application/json"},body:JSON.stringify({connection_id:id})})
+    const result = await response.json()
+    setMessage(result.detail || result.status || "Verification failed")
+    await refresh()
+  }
+  return <section><h2>Google Cloud</h2>
+    <button onClick={authorizeGoogle}>Authorize Google Cloud</button>
+    <form onSubmit={create} className="space-y-3">
+      <label>Project <select required value={project} onChange={e=>setProject(e.target.value)}>{projects.map(p=><option key={p}>{p}</option>)}</select></label>
+      <label>Region <input required list="gcp-regions" value={region} onChange={e=>setRegion(e.target.value)}/></label>
+      <datalist id="gcp-regions">{["us-central1","us-east1","europe-west1","asia-south1"].map(r=><option key={r}>{r}</option>)}</datalist>
+      <button className="primary" disabled={!project}>Connect &amp; verify</button>
+    </form>
+    {secret && <div className="line"><b>Save webhook credentials</b>
+      <p>URL {origin}/api/v1/webhooks/gcp/{secret.connection_id}</p>
+      <p>Username {secret.webhook_username}</p><p>Password <code>{secret.webhook_password}</code></p>
+      <button onClick={()=>setSecret(undefined)}>Dismiss</button></div>}
+    {message && <p role="status">{message}</p>}
+    {connections.map(c=><div key={c.id} className="line"><b>{c.project_id}</b> · {c.region} · {c.status}
+      <button onClick={()=>verify(c.id)}>Re-verify</button>{c.last_error && <p>{c.last_error}</p>}
+      {Object.entries(c.checks || {}).map(([label,value])=><p key={label}>{label} · {value}</p>)}</div>)}
+  </section>
+}

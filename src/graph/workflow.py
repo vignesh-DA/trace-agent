@@ -47,9 +47,10 @@ def initial(incident, version=1, mode=None):
             "INSERT INTO incidents(id,status) VALUES (%s,'READY') ON CONFLICT DO NOTHING",
             (incident,),
         )
+        owner = c.execute("SELECT owner_user_id FROM incidents WHERE id=%s", (incident,)).fetchone()[0]
     return {
         "incident_id": incident,
-        "namespace": os.getenv("MEMORY_NAMESPACE", "demo"),
+        "namespace": owner or os.getenv("MEMORY_NAMESPACE", "demo"),
         "package_version": version,
         "mode": mode or os.getenv("EXECUTION_MODE", "direct_tools"),
         "trace": [],
@@ -228,11 +229,14 @@ def observe(s):
             duplicate = conn.execute(
                 """SELECT incident_id FROM packages
             WHERE incident_id<>%s AND package->>'triage'='ACTIVE'
+            AND incident_id IN (SELECT id FROM incidents WHERE owner_user_id IS NOT DISTINCT FROM
+                (SELECT owner_user_id FROM incidents WHERE id=%s))
             AND package->>'review_status'='PENDING'
             AND EXISTS (SELECT FROM jsonb_array_elements(package->'evidence_items') e
               WHERE e->>'source'='logs' AND e->>'event_time_utc'=%s
               AND split_part(e->>'content','>',2)=%s) LIMIT 1""",
                 (
+                    s["incident_id"],
                     s["incident_id"],
                     alerts[0]["event_time_utc"],
                     alerts[0]["content"].split(">", 1)[1].split(">")[0],

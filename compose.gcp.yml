@@ -1,0 +1,13 @@
+# Optional local GCP connector. Mount ADC only into the gateway.
+services:
+  gateway:
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/gcp/adc.json
+    volumes:
+      - type: bind
+        source: ${TRACE_GCP_ADC_FILE:?Set TRACE_GCP_ADC_FILE to a private ADC file}
+        target: /run/gcp/adc.json
+        read_only: true
+    networks: [gateway_net, target_net, gcp_egress]
+networks:
+  gcp_egress: {}

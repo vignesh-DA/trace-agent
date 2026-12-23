@@ -45,10 +45,18 @@ def exercise():
             return client.get(github.BASE,headers=operator).raise_for_status().json()
         try:
             assert view()["install_url"].endswith("/trace-integration-test/installations/new")
-            setup={"action":"created","repositories":[repository]}
+            setup={"action":"created"}
             assert send("installation",setup,invalid=True).status_code==403
             assert view()["repositories"]==[]
+            assert view()["last_repository_delivery"] is None
             assert send("installation",setup).json()["status"]=="updated"
+            assert view()["last_repository_delivery"] and view()["repositories"] == []
+            added={"action":"added","repositories_added":[repository]}
+            added_id=uuid4()
+            assert send("installation_repositories",added,added_id).json()["status"]=="updated"
+            assert send("installation_repositories",added,added_id).json()["status"]=="duplicate"
+            assert send("installation",setup).json()["status"]=="updated"
+            assert len(view()["repositories"])==1
             assert view()["repositories"][0]["name"]=="owner/example"
             selector={"installation":123,"repo":73}
             assert client.post(github.BASE+"/select",json=selector).status_code==401
@@ -64,7 +72,10 @@ def exercise():
                 assert send("workflow_run",{"repository":repository,"workflow_run":run}).json()["status"]=="recorded"
             activities=view()["activity"]
             assert len(activities)==3 and {x["status"] for x in activities}=={None,"completed","in_progress"}
-            assert send("installation_repositories",{"action":"removed","repositories_removed":[repository]}).is_success
+            removed={"action":"removed","repositories_removed":[repository]}
+            removed_id=uuid4()
+            assert send("installation_repositories",removed,removed_id).json()["status"]=="updated"
+            assert send("installation_repositories",removed,removed_id).json()["status"]=="duplicate"
             assert view()["repositories"]==[] and view()["activity"]==[]
             assert send("push",push).json()["status"]=="ignored"
         finally:

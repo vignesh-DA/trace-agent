@@ -20,7 +20,7 @@ def sql(service,query):
     return compose("exec","-T",service,"psql","-U","postgres","-v","ON_ERROR_STOP=1","-At",stdin=query)
 
 
-def seed(environment,denied,t):
+def seed(environment,denied,t,target=None):
     service="checkout"
     entity="payment_ref"
     def entry(offset,text):
@@ -32,9 +32,10 @@ def seed(environment,denied,t):
         "data_schema":{"tools":{"inspect_schema":({"status":403} if denied else {"required_entity":entity,"entries":[entry(-60,"checkout renamed payment_ref")]})}},
         "code_config":{"tools":{"list_deployments":{"entries":[entry(45,"checkout deployment build-29")]}}}
     }
+    target = target or f"service/{environment}/checkout"
     for source,payload in bodies.items():
         payload["onset"]=t.isoformat()
-        sql("sim-db",f"INSERT INTO app.events VALUES ('service/{environment}/checkout','{source}','{json.dumps(payload)}');")
+        sql("sim-db",f"INSERT INTO app.events VALUES ('{target}','{source}','{json.dumps(payload)}');")
 
 
 @pytest.mark.parametrize("denied",[False,True],ids=["schema-discovery","schema-denied"])
@@ -146,3 +147,85 @@ def test_cross_service_contract(has_path):
         else:
             assert package["root_cause"] is None and package["abstention_triggered"]
             assert any("Dependency path" in message for message in package["missing_evidence"])
+
+
+def test_forced_challenger_fetches_fresh_audit():
+    incident = "challenge-" + uuid.uuid4().hex[:12]
+    seed("test", False, datetime.now(UTC).replace(microsecond=0), target=incident)
+    script = """
+import sys
+from unittest.mock import patch
+import src.graph.workflow as w
+s = w.initial(sys.argv[1], mode="direct_tools")
+s["stateless"] = True
+w.observe(s)
+w.investigate(s)
+prior = {item["evidence_id"] for item in s["items"]}
+independent = w.independent
+
+def require_audit(candidate, observations, path):
+    return any(e.evidence_id not in prior and "independent audit" in e.content
+               for e in observations) and independent(candidate, observations, path)
+
+with patch.object(w, "independent", require_audit):
+    w.verify(s)
+events = s["trace"]
+tiers = [e["stage"] for e in events if e["stage"] in
+         ("Tier A", "Tier B", "Challenger", "Challenger objection", "Decision")]
+assert tiers == ["Tier A","Tier B","Challenger","Challenger objection",
+                 "Tier A","Tier B","Challenger","Decision"], tiers
+assert [e["accepted"] for e in events if e["stage"] == "Challenger"] == [False, True]
+intent = next(e["required_evidence_check"] for e in events if e["stage"] == "Challenger objection")
+read = next(e for e in events if e["stage"] == "Read" and e["hypothesis_id"] == "challenger")
+assert read["tool_name"] == intent["tool_name"] == "get_audit_events"
+assert read["params"] == intent["params"] and read["params"]["entity"] == "payment_ref"
+assert read["status"] == "OK" and set(read["citations"]) - prior
+assert set(read["citations"]) <= w.ledger(s["incident_id"]).keys()
+assert s["root_cause"] == "checkout renamed payment_ref" and not s["abstention_triggered"]
+"""
+    compose("exec","-T","-e","OFFLINE_MOCK_LLM=true","api","python","-",incident,stdin=script)
+
+
+def test_committed_intake_survives_interrupted_dispatch():
+    # Temporary PostgreSQL tables isolate this worker from the real drain loop.
+    script = """
+from contextlib import contextmanager
+from unittest.mock import Mock, patch
+from datetime import UTC, datetime
+from src.api import intake, main
+from src.core.store import db
+from src.core.schemas import NormalizedAlert
+
+with db() as conn:
+    conn.execute("CREATE TEMP TABLE incidents(id text PRIMARY KEY,status text,owner_user_id text)")
+    conn.execute(intake.DDL.replace("CREATE TABLE IF NOT EXISTS","CREATE TEMP TABLE"))
+    conn.commit()
+    @contextmanager
+    def transaction():
+        with conn.transaction():
+            yield conn
+    alert = NormalizedAlert(provider="test", provider_event_id="interrupt", service="checkout",
+        environment="test", severity="high", state="FIRING", fingerprint="test", title="test",
+        source_timestamp_utc=datetime.now(UTC), raw_payload={})
+    graph = Mock()
+    graph.get_state.return_value.values = {}
+    graph.invoke.side_effect = [InterruptedError(), None]
+    with patch.object(intake,"db",transaction), patch.object(main,"db",transaction),          patch.object(main.app.state,"graph",graph,create=True), patch.object(main,"initial",lambda key: {"incident_id":key}):
+        parent = intake.attach(alert)
+        assert parent["dispatch"]
+        try:
+            main.dispatch_pending()
+        except InterruptedError:
+            pass
+        else:
+            raise AssertionError("dispatch was not interrupted")
+        assert conn.execute("SELECT completed FROM intake_dispatch").fetchall() == [(False,)]
+        duplicate = intake.attach(alert)
+        assert duplicate["incident_id"] == parent["incident_id"] and not duplicate["dispatch"]
+        main.dispatch_pending()
+        main.dispatch_pending()
+        assert graph.invoke.call_count == 2
+        assert conn.execute("SELECT completed FROM intake_dispatch").fetchall() == [(True,)]
+        assert conn.execute("SELECT count(*) FROM incident_alerts").fetchone() == (1,)
+"""
+    compose("exec","-T","api","python","-",stdin=script)

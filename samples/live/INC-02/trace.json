@@ -1,0 +1,280 @@
+[
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "metrics_alerts",
+    "status": "OK",
+    "call": "0dfc7344fde849ca8d7c12600a6b2c26",
+    "citations": [
+      "EV-555b2c05c9eb48ea9edb398ae051c650",
+      "EV-66312ce5a4254ab388735e6d9d52cee4",
+      "EV-088518508a914e168941ffa57d72b21c"
+    ],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 3,
+      "bytes_returned": 266,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "triage",
+    "tool_name": "query_metrics",
+    "params": {},
+    "rationale": "Establish the symptom and baseline"
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "logs",
+    "status": "OK",
+    "call": "11fc7e7b3fc846a28e2ead1e7d49797a",
+    "citations": [
+      "EV-7bd87bb084864945b63c1c8c1a43c55e"
+    ],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 1,
+      "bytes_returned": 97,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "triage",
+    "tool_name": "search_logs",
+    "params": {},
+    "rationale": "Establish the symptom and baseline"
+  },
+  {
+    "stage": "Classification",
+    "version": 1,
+    "severity": "HIGH",
+    "failure_domain": "ACCESS_NETWORK",
+    "basis": "Peak failure signal 29 vs baseline 0, increase 29",
+    "citations": [
+      "EV-555b2c05c9eb48ea9edb398ae051c650",
+      "EV-66312ce5a4254ab388735e6d9d52cee4",
+      "EV-088518508a914e168941ffa57d72b21c",
+      "EV-7bd87bb084864945b63c1c8c1a43c55e"
+    ]
+  },
+  {
+    "stage": "Triage",
+    "version": 1,
+    "decision": "ACTIVE",
+    "samples": [
+      0.0,
+      14.0,
+      29.0
+    ],
+    "duplicate_of": null
+  },
+  {
+    "stage": "Model",
+    "version": "gemini-3.8-flash",
+    "prompt_hash": "79a95bd2721ceb0b432ae02cc0337d9f7e6d5c8d8d2e9758cb6ce81d18cf9a43",
+    "finish": "stop",
+    "selected": "check_network_path",
+    "provider": "aicredits",
+    "model": "openai/google/gemini-3.8-flash",
+    "tokens": 908
+  },
+  {
+    "stage": "Hypothesis",
+    "version": 1,
+    "claim": "Test access or connectivity change for route_328 observed in worker-5012: worker-5012 unreachable route_328",
+    "origin": "observation",
+    "status": "OPEN",
+    "next_falsification_check": {
+      "hypothesis_id": "H-1",
+      "tool_name": "check_network_path",
+      "params": {
+        "entity": "route_328",
+        "window_start": "2025-08-08T18:41:57Z",
+        "window_end": "2025-08-08T19:46:57Z"
+      },
+      "rationale": "Test access or connectivity change for route_328 observed in worker-5012: worker-5012 unreachable route_328"
+    },
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "iam_network",
+    "status": "OK",
+    "call": "fe3528c16bbf424d97a240d09e999745",
+    "citations": [
+      "EV-6869a6408d1f45c7bba24eafb767001e"
+    ],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 1,
+      "bytes_returned": 93,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "H-1",
+    "tool_name": "check_network_path",
+    "params": {
+      "entity": "route_328",
+      "window_start": "2025-08-08T18:41:57Z",
+      "window_end": "2025-08-08T19:46:57Z"
+    },
+    "rationale": "Test access or connectivity change for route_328 observed in worker-5012: worker-5012 unreachable route_328"
+  },
+  {
+    "stage": "Check result",
+    "version": 1,
+    "hypothesis_id": "H-1",
+    "status": "SUPPORTED"
+  },
+  {
+    "stage": "Hypothesis",
+    "version": 1,
+    "claim": "A deployment preceded the failure",
+    "origin": "observation",
+    "status": "OPEN",
+    "next_falsification_check": {
+      "hypothesis_id": "deployment",
+      "tool_name": "list_deployments",
+      "params": {
+        "entity": "worker-5012",
+        "window_start": "2025-08-08T18:41:57Z",
+        "window_end": "2025-08-08T19:46:57Z"
+      },
+      "rationale": "Compare deployment time with the first failure"
+    },
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "code_config",
+    "status": "OK",
+    "call": "9fc274d682dc45ecbf15ee6a6bb517e1",
+    "citations": [
+      "EV-04a7754d182444eaa2e710286027c4e6"
+    ],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 1,
+      "bytes_returned": 94,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "deployment",
+    "tool_name": "list_deployments",
+    "params": {
+      "entity": "worker-5012",
+      "window_start": "2025-08-08T18:41:57Z",
+      "window_end": "2025-08-08T19:46:57Z"
+    },
+    "rationale": "Compare deployment time with the first failure"
+  },
+  {
+    "stage": "Check result",
+    "version": 1,
+    "hypothesis_id": "deployment",
+    "status": "SUPPORTED"
+  },
+  {
+    "stage": "Tier A",
+    "version": 1,
+    "integrity": true,
+    "onset": "EV-66312ce5a4254ab388735e6d9d52cee4"
+  },
+  {
+    "stage": "Tier B",
+    "version": 1,
+    "hypotheses": [
+      {
+        "claim": "worker-5012 deployment build-2",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-04a7754d182444eaa2e710286027c4e6"
+        ]
+      },
+      {
+        "claim": "worker-5012 removed route_328",
+        "origin": "observation",
+        "status": "SUPPORTED",
+        "citations": [
+          "EV-6869a6408d1f45c7bba24eafb767001e"
+        ]
+      },
+      {
+        "claim": "Test access or connectivity change for route_328 observed in worker-5012: worker-5012 unreachable route_328",
+        "origin": "observation",
+        "status": "SUPPORTED",
+        "next_falsification_check": {
+          "hypothesis_id": "H-1",
+          "tool_name": "check_network_path",
+          "params": {
+            "entity": "route_328",
+            "window_start": "2025-08-08T18:41:57Z",
+            "window_end": "2025-08-08T19:46:57Z"
+          },
+          "rationale": "Test access or connectivity change for route_328 observed in worker-5012: worker-5012 unreachable route_328"
+        },
+        "citations": [
+          "EV-6869a6408d1f45c7bba24eafb767001e"
+        ]
+      },
+      {
+        "claim": "A deployment preceded the failure",
+        "origin": "observation",
+        "status": "SUPPORTED",
+        "next_falsification_check": {
+          "hypothesis_id": "deployment",
+          "tool_name": "list_deployments",
+          "params": {
+            "entity": "worker-5012",
+            "window_start": "2025-08-08T18:41:57Z",
+            "window_end": "2025-08-08T19:46:57Z"
+          },
+          "rationale": "Compare deployment time with the first failure"
+        },
+        "citations": [
+          "EV-04a7754d182444eaa2e710286027c4e6"
+        ]
+      }
+    ],
+    "contradiction": false
+  },
+  {
+    "stage": "Model",
+    "version": "gemini-3.8-flash",
+    "prompt_hash": "264da54363f4e4db31a5f71384fa7ea04e2d4a00329cd09cd0fb32f817350d84",
+    "finish": "stop",
+    "selected": "EV-6869a6408d1f45c7bba24eafb767001e",
+    "provider": "aicredits",
+    "model": "openai/google/gemini-3.8-flash",
+    "tokens": 1297
+  },
+  {
+    "stage": "Model",
+    "version": "gemini-3.8-flash",
+    "prompt_hash": "b428f8bd4dd8608fa2590748180e020d0c19b765cc98c87e857878f4cb6c2212",
+    "finish": "stop",
+    "selected": "EV-6869a6408d1f45c7bba24eafb767001e",
+    "provider": "aicredits",
+    "model": "openai/google/gemini-3.8-flash",
+    "tokens": 1236
+  },
+  {
+    "stage": "Challenger",
+    "version": 1,
+    "attempt": 1,
+    "accepted": true
+  },
+  {
+    "stage": "Decision",
+    "version": 1,
+    "confidence": 0.9,
+    "abstained": false
+  },
+  {
+    "stage": "Human review",
+    "version": 1,
+    "attestation": "VERIFIED"
+  }
+]

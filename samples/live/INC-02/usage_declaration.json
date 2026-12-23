@@ -1,0 +1,60 @@
+{
+  "models": [
+    {
+      "provider": "aicredits",
+      "model": "openai/google/gemini-3.8-flash",
+      "version": "gemini-3.8-flash",
+      "tokens": 908
+    },
+    {
+      "provider": "aicredits",
+      "model": "openai/google/gemini-3.8-flash",
+      "version": "gemini-3.8-flash",
+      "tokens": 1297
+    },
+    {
+      "provider": "aicredits",
+      "model": "openai/google/gemini-3.8-flash",
+      "version": "gemini-3.8-flash",
+      "tokens": 1236
+    }
+  ],
+  "temperature": 0,
+  "seed": 42,
+  "tokens": 3441,
+  "tool_calls": 4,
+  "code_executions": 0,
+  "external_services": [
+    "aicredits"
+  ],
+  "libraries": {
+    "fastapi": "0.168.4",
+    "langgraph": "1.3.5",
+    "duckdb": "2.0.1",
+    "sqlglot": "30.41.0",
+    "pydantic": "2.14.4",
+    "psycopg": "3.3.10",
+    "detect-secrets": "1.5.0",
+    "httpx": "0.29.0",
+    "langgraph-checkpoint-postgres": "3.3.0"
+  },
+  "prompt_hashes": [
+    "abf54b9093b657a41fe6394007962e38136fdeb6c90189a121bd8a7f9ab241b4",
+    "7ac434fa002b5dffa240bc2cd93ef0731ced50742f5f8ac157463571e42b69a1",
+    "79a95bd2721ceb0b432ae02cc0337d9f7e6d5c8d8d2e9758cb6ce81d18cf9a43",
+    "264da54363f4e4db31a5f71384fa7ea04e2d4a00329cd09cd0fb32f817350d84",
+    "b428f8bd4dd8608fa2590748180e020d0c19b765cc98c87e857878f4cb6c2212"
+  ],
+  "configuration": {
+    "mode": "direct_tools",
+    "limits": {
+      "INVESTIGATION_ITERATIONS": 8,
+      "TOOL_CALLS": 30,
+      "CODE_EXECUTIONS": 6,
+      "INVESTIGATION_SECONDS": 90,
+      "LLM_TOKENS": 30000,
+      "CHALLENGE_ATTEMPTS": 2
+    },
+    "offline_mock_llm": false
+  }
+}

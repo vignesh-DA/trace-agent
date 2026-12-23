@@ -1,0 +1,56 @@
+from unittest.mock import MagicMock
+
+import pytest
+from fastapi import HTTPException
+
+from src.gateway import connector_control as control, gcp
+
+
+def test_google_discovery_uses_owner_and_read_scope(monkeypatch):
+    monkeypatch.setenv("CLERK_SECRET_KEY", "test")
+    call = MagicMock(side_effect=[
+        [{"scopes":[control.READ_SCOPE],"token":"provider-token"}],
+        {"projects":[{"state":"ACTIVE","projectId":"demo-project"}]}])
+    monkeypatch.setattr(control,"provider_json",call)
+    assert control.projects(control.Owner(owner="user_test")) == ["demo-project"]
+    assert call.call_args_list[0].args[1].endswith("/users/user_test/oauth_access_tokens/google")
+    assert call.call_args_list[1].args[1].endswith("/v3/projects:search")
+    assert call.call_args_list[1].kwargs["headers"]["Authorization"] == "Bearer provider-token"
+
+
+@pytest.mark.parametrize("account,expected", [(7,True),(8,False)])
+def test_private_github_installation_owner(monkeypatch,account,expected):
+    for name in ("CLIENT_ID","CLIENT_SECRET","SLUG"):
+        monkeypatch.setenv("GITHUB_APP_"+name,"test")
+    monkeypatch.setattr(control,"provider_json",MagicMock(side_effect=[
+        {"access_token":"token"},{"id":7},{"installations":[
+            {"id":1,"app_slug":"test","account":{"id":account,"login":"person"}}]}]))
+    data = control.Callback(code="fake",installation=1)
+    if expected:
+        assert control.github_callback(data)["account"] == account
+    else:
+        with pytest.raises(HTTPException) as error:
+            control.github_callback(data)
+        assert error.value.status_code == 403
+
+
+def test_cloud_capability_probes(monkeypatch):
+    monkeypatch.setattr(gcp,"connection_session",MagicMock())
+    call = MagicMock(return_value={})
+    monkeypatch.setattr(gcp,"call",call)
+    result = gcp.verify_connection({"project_id":"demo-project","region":"us-central1"})
+    assert len(result["checks"]) == 5
+    assert set(result["checks"].values()) == {"VERIFIED"}
+    assert [item.args[1] for item in call.call_args_list] == ["POST","GET","GET","GET","GET"]
+
+
+@pytest.mark.parametrize("method,url", [
+    ("DELETE","https://storage.googleapis.com/storage/v1/b/example"),
+    ("POST","https://bigquery.googleapis.com/bigquery/v2/projects/demo-project/jobs"),
+    ("GET","https://example.com/projects/demo-project"),
+])
+def test_unregistered_gateway_call_is_blocked(method,url):
+    client = MagicMock()
+    with pytest.raises(PermissionError):
+        gcp.call(client,method,url)
+    client.request.assert_not_called()

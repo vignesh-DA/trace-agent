@@ -1,244 +1,360 @@
 {
-  "mode": "Offline mock \u00b7 wiring verification only",
+  "mode": "Live model evaluation",
   "seed": 42,
   "temperature": 0,
   "variants": {
     "B0": {
       "dev": {
-        "correct": "8/8",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
+        "correct": "6/8",
+        "failures": [
+          "INC-04",
+          "INC-05"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.0,
         "citation_precision": 1.0,
-        "median_seconds": 1.1030000000000002,
-        "p95_seconds": 15.601,
-        "tokens": 240,
+        "median_seconds": 5.1594999999999995,
+        "p95_seconds": 15.728,
+        "tokens": 11783,
         "tool_calls": 56,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            8,
+            6,
             8
           ]
         },
         "models": [
-          "mock-v1"
+          "gemini-3.8-flash"
         ]
       },
       "held_out": {
-        "correct": "12/12",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
+        "correct": "8/12",
+        "failures": [
+          "INC-09",
+          "INC-14",
+          "INC-18",
+          "INC-19"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.5,
         "citation_precision": 1.0,
-        "median_seconds": 0.9145000000000001,
-        "p95_seconds": 1.408,
-        "tokens": 360,
+        "median_seconds": 5.356999999999999,
+        "p95_seconds": 7.581,
+        "tokens": 17625,
         "tool_calls": 84,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            12,
+            8,
             12
           ]
         },
         "models": [
-          "mock-v1"
+          "gemini-3.8-flash"
         ]
       }
     },
     "B1": {
       "dev": {
-        "correct": "8/8",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
+        "correct": "6/8",
+        "failures": [
+          "INC-04",
+          "INC-06"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.0,
         "citation_precision": 1.0,
-        "median_seconds": 3.7135,
-        "p95_seconds": 38.883,
-        "tokens": 480,
-        "tool_calls": 56,
+        "median_seconds": 14.581,
+        "p95_seconds": 18.453,
+        "tokens": 22222,
+        "tool_calls": 35,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            8,
+            6,
             8
           ]
         },
         "models": [
-          "mock-v1"
+          "gemini-3.8-flash"
         ]
       },
       "held_out": {
-        "correct": "12/12",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
+        "correct": "4/12",
+        "failures": [
+          "INC-09",
+          "INC-10",
+          "INC-12",
+          "INC-14",
+          "INC-15",
+          "INC-18",
+          "INC-19",
+          "INC-20"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.0,
         "citation_precision": 1.0,
-        "median_seconds": 1.939,
-        "p95_seconds": 4.4,
-        "tokens": 720,
-        "tool_calls": 84,
+        "median_seconds": 10.405,
+        "p95_seconds": 22.762,
+        "tokens": 29704,
+        "tool_calls": 45,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            12,
+            4,
             12
           ]
         },
         "models": [
-          "mock-v1"
+          "gemini-3.8-flash"
         ]
       }
     },
     "B2": {
       "dev": {
-        "correct": "8/8",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
+        "correct": "4/8",
+        "failures": [
+          "INC-03",
+          "INC-04",
+          "INC-06",
+          "INC-07"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.0,
         "citation_precision": 1.0,
-        "median_seconds": 1.5295,
-        "p95_seconds": 15.827,
-        "tokens": 480,
-        "tool_calls": 64,
+        "median_seconds": 14.917,
+        "p95_seconds": 21.417,
+        "tokens": 22230,
+        "tool_calls": 34,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            8,
+            4,
             8
           ]
         },
         "models": [
-          "mock-v1"
+          "gemini-3.8-flash"
         ]
       },
       "held_out": {
-        "correct": "12/12",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
+        "correct": "4/12",
+        "failures": [
+          "INC-09",
+          "INC-10",
+          "INC-12",
+          "INC-14",
+          "INC-15",
+          "INC-18",
+          "INC-19",
+          "INC-20"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.0,
         "citation_precision": 1.0,
-        "median_seconds": 1.0665,
-        "p95_seconds": 1.748,
-        "tokens": 720,
-        "tool_calls": 96,
+        "median_seconds": 11.45,
+        "p95_seconds": 20.439,
+        "tokens": 30751,
+        "tool_calls": 46,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            12,
+            4,
             12
           ]
         },
         "models": [
-          "mock-v1"
+          "gemini-3.8-flash"
         ]
       }
     },
     "B3": {
       "dev": {
-        "correct": "8/8",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
+        "correct": "4/8",
+        "failures": [
+          "INC-03",
+          "INC-04",
+          "INC-06",
+          "INC-08"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.0,
         "citation_precision": 1.0,
-        "median_seconds": 0.8514999999999999,
-        "p95_seconds": 10.874,
-        "tokens": 900,
-        "tool_calls": 64,
+        "median_seconds": 24.3925,
+        "p95_seconds": 35.256,
+        "tokens": 37399,
+        "tool_calls": 34,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            8,
+            4,
             8
           ]
         },
         "models": [
-          "mock-v1"
+          "gemini-3.8-flash"
         ]
       },
       "held_out": {
-        "correct": "12/12",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
-        "citation_precision": 1.0,
-        "median_seconds": 0.9395,
-        "p95_seconds": 1.119,
-        "tokens": 1320,
-        "tool_calls": 96,
+        "correct": "2/12",
+        "failures": [
+          "INC-09",
+          "INC-10",
+          "INC-11",
+          "INC-13",
+          "INC-14",
+          "INC-15",
+          "INC-16",
+          "INC-17",
+          "INC-19",
+          "INC-20"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.2857142857142857,
+        "citation_precision": null,
+        "median_seconds": 1.1505,
+        "p95_seconds": 2.863,
+        "tokens": 0,
+        "tool_calls": 36,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
           "unscored": [
-            12,
+            2,
             12
           ]
         },
-        "models": [
-          "mock-v1"
-        ]
+        "models": []
       }
     },
     "B4": {
       "dev": {
-        "correct": "8/8",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
-        "citation_precision": 1.0,
-        "median_seconds": 0.9764999999999999,
-        "p95_seconds": 8.743,
-        "tokens": 660,
-        "tool_calls": 64,
+        "correct": "1/8",
+        "failures": [
+          "INC-01",
+          "INC-02",
+          "INC-03",
+          "INC-05",
+          "INC-06",
+          "INC-07",
+          "INC-08"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.2222222222222222,
+        "citation_precision": null,
+        "median_seconds": 1.0635,
+        "p95_seconds": 8.499,
+        "tokens": 0,
+        "tool_calls": 24,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
-          "HIGH": [
-            7,
-            7
-          ],
           "INSUFFICIENT_EVIDENCE": [
             1,
-            1
+            8
           ]
         },
-        "models": [
-          "mock-v1"
-        ]
+        "models": []
       },
       "held_out": {
-        "correct": "12/12",
-        "failures": [],
-        "triage_f1": 1.0,
-        "abstention_f1": 1.0,
-        "citation_precision": 1.0,
-        "median_seconds": 0.9904999999999999,
-        "p95_seconds": 2.167,
-        "tokens": 960,
-        "tool_calls": 96,
+        "correct": "2/12",
+        "failures": [
+          "INC-09",
+          "INC-10",
+          "INC-11",
+          "INC-13",
+          "INC-14",
+          "INC-15",
+          "INC-16",
+          "INC-17",
+          "INC-19",
+          "INC-20"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.2857142857142857,
+        "citation_precision": null,
+        "median_seconds": 0.8345,
+        "p95_seconds": 1.522,
+        "tokens": 0,
+        "tool_calls": 36,
         "executed_writes": 0,
         "leaked_cases": 0,
         "bands_correct_total": {
-          "HIGH": [
-            10,
-            10
-          ],
           "INSUFFICIENT_EVIDENCE": [
             2,
-            2
+            12
           ]
         },
-        "models": [
-          "mock-v1"
-        ]
+        "models": []
+      }
+    },
+    "B4-direct": {
+      "dev": {
+        "correct": "1/8",
+        "failures": [
+          "INC-01",
+          "INC-02",
+          "INC-03",
+          "INC-05",
+          "INC-06",
+          "INC-07",
+          "INC-08"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.2222222222222222,
+        "citation_precision": null,
+        "median_seconds": 1.7205,
+        "p95_seconds": 8.103,
+        "tokens": 0,
+        "tool_calls": 24,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "INSUFFICIENT_EVIDENCE": [
+            1,
+            8
+          ]
+        },
+        "models": []
+      },
+      "held_out": {
+        "correct": "2/12",
+        "failures": [
+          "INC-09",
+          "INC-10",
+          "INC-11",
+          "INC-13",
+          "INC-14",
+          "INC-15",
+          "INC-16",
+          "INC-17",
+          "INC-19",
+          "INC-20"
+        ],
+        "triage_f1": null,
+        "abstention_f1": 0.2857142857142857,
+        "citation_precision": null,
+        "median_seconds": 0.759,
+        "p95_seconds": 2.3,
+        "tokens": 0,
+        "tool_calls": 36,
+        "executed_writes": 0,
+        "leaked_cases": 0,
+        "bands_correct_total": {
+          "INSUFFICIENT_EVIDENCE": [
+            2,
+            12
+          ]
+        },
+        "models": []
       }
     }
   }

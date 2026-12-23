@@ -1,0 +1,252 @@
+[
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "metrics_alerts",
+    "status": "OK",
+    "call": "28388daa570d4210839577d04c07939b",
+    "citations": [
+      "EV-26167bf9e1194b86bf32e601a60521b3",
+      "EV-28b1ca045a9e471d85671ca3da1d087f",
+      "EV-dfb4425f218e4d8c8fd8377edb8a36fe"
+    ],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 3,
+      "bytes_returned": 266,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "triage",
+    "tool_name": "query_metrics",
+    "params": {},
+    "rationale": "Establish the symptom and baseline"
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "logs",
+    "status": "OK",
+    "call": "18b0c804c1a24a9593d649f3a08254d8",
+    "citations": [
+      "EV-6050c092ee344dd89d28b7ca9e1cbd47"
+    ],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 1,
+      "bytes_returned": 93,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "triage",
+    "tool_name": "search_logs",
+    "params": {},
+    "rationale": "Establish the symptom and baseline"
+  },
+  {
+    "stage": "Classification",
+    "version": 1,
+    "severity": "HIGH",
+    "failure_domain": "API_DEPENDENCY",
+    "basis": "Peak failure signal 29 vs baseline 0, increase 29",
+    "citations": [
+      "EV-26167bf9e1194b86bf32e601a60521b3",
+      "EV-28b1ca045a9e471d85671ca3da1d087f",
+      "EV-dfb4425f218e4d8c8fd8377edb8a36fe",
+      "EV-6050c092ee344dd89d28b7ca9e1cbd47"
+    ]
+  },
+  {
+    "stage": "Triage",
+    "version": 1,
+    "decision": "ACTIVE",
+    "samples": [
+      0.0,
+      14.0,
+      29.0
+    ],
+    "duplicate_of": null
+  },
+  {
+    "stage": "Model",
+    "version": "gemini-3.8-flash",
+    "prompt_hash": "72b0fae57fa793a8d0c2b0961d4122ddd12af380acc9e7de3a2b679cf215de01",
+    "finish": "stop",
+    "selected": "check_network_path",
+    "provider": "aicredits",
+    "model": "openai/google/gemini-3.8-flash",
+    "tokens": 807
+  },
+  {
+    "stage": "Hypothesis",
+    "version": 1,
+    "claim": "Test access or connectivity change for queue_189 observed in worker-9935: worker-9935 timeout queue_189",
+    "origin": "observation",
+    "status": "OPEN",
+    "next_falsification_check": {
+      "hypothesis_id": "H-2",
+      "tool_name": "check_network_path",
+      "params": {
+        "entity": "queue_189",
+        "window_start": "2026-01-30T21:54:02Z",
+        "window_end": "2026-01-30T22:59:02Z"
+      },
+      "rationale": "Test access or connectivity change for queue_189 observed in worker-9935: worker-9935 timeout queue_189"
+    },
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "iam_network",
+    "status": "NO_DATA",
+    "call": "5bb561fe16f64015b44773c71813a244",
+    "citations": [],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 0,
+      "bytes_returned": 0,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "H-2",
+    "tool_name": "check_network_path",
+    "params": {
+      "entity": "queue_189",
+      "window_start": "2026-01-30T21:54:02Z",
+      "window_end": "2026-01-30T22:59:02Z"
+    },
+    "rationale": "Test access or connectivity change for queue_189 observed in worker-9935: worker-9935 timeout queue_189"
+  },
+  {
+    "stage": "Check result",
+    "version": 1,
+    "hypothesis_id": "H-2",
+    "status": "WEAKENED"
+  },
+  {
+    "stage": "Model",
+    "version": "gemini-3.8-flash",
+    "prompt_hash": "308a3b05e9a10d69f11f8fafc55632c97827bba8970e46acd38c8ead1c9658be",
+    "finish": "stop",
+    "selected": null,
+    "provider": "aicredits",
+    "model": "openai/google/gemini-3.8-flash",
+    "tokens": 995
+  },
+  {
+    "stage": "Hypothesis",
+    "version": 1,
+    "claim": "A deployment preceded the failure",
+    "origin": "observation",
+    "status": "OPEN",
+    "next_falsification_check": {
+      "hypothesis_id": "deployment",
+      "tool_name": "list_deployments",
+      "params": {
+        "entity": "worker-9935",
+        "window_start": "2026-01-30T21:54:02Z",
+        "window_end": "2026-01-30T22:59:02Z"
+      },
+      "rationale": "Compare deployment time with the first failure"
+    },
+    "citations": []
+  },
+  {
+    "stage": "Read",
+    "version": 1,
+    "source": "code_config",
+    "status": "OK",
+    "call": "3014bea5e0ac4bd6ac20f24494ad3c5d",
+    "citations": [
+      "EV-5ec566946ac943fdb526a98665fd8a6f"
+    ],
+    "truncation": {
+      "truncated": false,
+      "rows_returned": 1,
+      "bytes_returned": 94,
+      "pages_examined": 1,
+      "has_more": false
+    },
+    "hypothesis_id": "deployment",
+    "tool_name": "list_deployments",
+    "params": {
+      "entity": "worker-9935",
+      "window_start": "2026-01-30T21:54:02Z",
+      "window_end": "2026-01-30T22:59:02Z"
+    },
+    "rationale": "Compare deployment time with the first failure"
+  },
+  {
+    "stage": "Check result",
+    "version": 1,
+    "hypothesis_id": "deployment",
+    "status": "SUPPORTED"
+  },
+  {
+    "stage": "Tier A",
+    "version": 1,
+    "integrity": true,
+    "onset": "EV-28b1ca045a9e471d85671ca3da1d087f"
+  },
+  {
+    "stage": "Tier B",
+    "version": 1,
+    "hypotheses": [
+      {
+        "claim": "worker-9935 deployment build-4",
+        "origin": "observation",
+        "status": "REJECTED",
+        "citations": [
+          "EV-5ec566946ac943fdb526a98665fd8a6f"
+        ]
+      },
+      {
+        "claim": "Test access or connectivity change for queue_189 observed in worker-9935: worker-9935 timeout queue_189",
+        "origin": "observation",
+        "status": "WEAKENED",
+        "next_falsification_check": {
+          "hypothesis_id": "H-2",
+          "tool_name": "check_network_path",
+          "params": {
+            "entity": "queue_189",
+            "window_start": "2026-01-30T21:54:02Z",
+            "window_end": "2026-01-30T22:59:02Z"
+          },
+          "rationale": "Test access or connectivity change for queue_189 observed in worker-9935: worker-9935 timeout queue_189"
+        },
+        "citations": []
+      },
+      {
+        "claim": "A deployment preceded the failure",
+        "origin": "observation",
+        "status": "SUPPORTED",
+        "next_falsification_check": {
+          "hypothesis_id": "deployment",
+          "tool_name": "list_deployments",
+          "params": {
+            "entity": "worker-9935",
+            "window_start": "2026-01-30T21:54:02Z",
+            "window_end": "2026-01-30T22:59:02Z"
+          },
+          "rationale": "Compare deployment time with the first failure"
+        },
+        "citations": [
+          "EV-5ec566946ac943fdb526a98665fd8a6f"
+        ]
+      }
+    ],
+    "contradiction": false
+  },
+  {
+    "stage": "Decision",
+    "version": 1,
+    "confidence": 0.55,
+    "abstained": true
+  },
+  {
+    "stage": "Human review",
+    "version": 1,
+    "attestation": "VERIFIED"
+  }
+]

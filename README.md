@@ -378,3 +378,32 @@ Publish raw counts and misses. An unavailable source cannot prove that nothing h
 - [GitHub App installation permissions](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app), [webhook validation](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries) and [commit comparison](https://docs.github.com/en/rest/commits/commits#compare-two-commits)
 - [Google Cloud Monitoring notification channels](https://docs.cloud.google.com/monitoring/support/notification-options), [authenticated Pub/Sub delivery](https://docs.cloud.google.com/pubsub/docs/authenticate-push-subscriptions) and [workload federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-other-providers)
 - [HolmesGPT](https://github.com/HolmesGPT/holmesgpt) for investigation toolsets, [Keep](https://github.com/keephq/keep) for alert integration patterns and [OpenTelemetry Demo](https://opentelemetry.io/docs/demo/feature-flags/) for controlled failure scenarios. These are design references. Any reused components require license review and attribution.
+
+## Level 1 planner and intake recovery
+
+The planner extracts the service and entity from observed symptoms, ranks four candidate checks (schema, access/network, pipeline and configuration), and binds each intent to that entity and an incident time window. In Code Mode it filters candidates using gateway discovery. With model selection enabled, the model chooses among the remaining intents using the evidence and prior outcomes. The gateway enforces the typed parameters. The current planner cannot synthesize arbitrary tool names, checks or failure classes. A failed challenger can request a bounded audit or trace read and repeat verification.
+
+Alert intake commits the parent, alert reference and pending dispatch ticket in one transaction. The API worker polls uncompleted tickets. After an interruption before graph execution, restarting the API resumes the drain. Redelivering the alert returns its existing parent. An interrupted transaction releases its row lock and leaves the ticket pending. Once graph execution has begun, recovery also depends on the stored graph checkpoint.
+
+## Open-Source & Model Attribution
+
+The dependency attribution in `evals/usage.py` lists FastAPI, Pydantic, SQLGlot, LangGraph, DuckDB, Next.js, React, React Flow, Recharts, Tailwind CSS and PostCSS under MIT, and detect-secrets and TypeScript under Apache-2.0. It also lists psycopg under LGPL, PostgreSQL and pgvector under the PostgreSQL License, and HTTPX and Uvicorn under BSD.
+
+TRACE uses LiteLLM for model calls. The recorded live fixture run used Google's Gemini model through AI Credits, with provider-returned version `gemini-3.8-flash`. Offline runs use LiteLLM mock responses. Each exported `usage_declaration.json` records the run's model identifiers, token totals, prompt hashes, seed and configuration. The MIT and Apache-2.0 lists above apply to the named software dependencies.
+
+## Personal workspace with Clerk and GCP
+
+Personal mode is opt-in. Create a Clerk application and enable Google sign-in in its dashboard. Configure the following environment variables privately in the deployment environment before rebuilding the web and API images.
+
+- `CLERK_ENABLED=true`
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` from the Clerk application
+- `CLERK_ISSUER` as the exact Clerk session issuer, `CLERK_JWKS_URL` as its HTTPS JWKS endpoint
+- `CLERK_AUTHORIZED_PARTIES` as the exact browser origin, for example `http://localhost:3000`
+
+The web image takes the publishable key as a build argument. Keep the secret key in the server environment. Sign in at `/sign-in` and open `/onboarding`. Personal incidents are scoped by the verified Clerk subject. Existing unowned records remain inaccessible in personal mode.
+
+For local GCP access, provision a project service account with Logs Viewer, Monitoring Viewer and Cloud Run Viewer. Grant the gateway's source identity Service Account Token Creator on that account. Use Application Default Credentials for the source identity. The gateway impersonates the selected account using short-lived credentials. The optional `compose.gcp.yml` overlay mounts the private ADC file only into the gateway and adds outbound connectivity. Set `TRACE_GCP_ADC_FILE` to its absolute path as seen by the Docker daemon, and ensure the container user can read it. Run Compose with both `-f docker-compose.yml -f compose.gcp.yml`. Hosted deployments can use a workload identity and omit the local file mount.
+
+Add a connection in onboarding, save the one-time webhook password securely, and verify read-only access. Configure a Cloud Monitoring webhook channel with the displayed URL and Basic Auth credentials. The URL must be publicly reachable over HTTPS. The verification checks Logging and Monitoring access. Cloud Run access is exercised during deployment reads.
+
+Personal GitHub installation linking, GitHub-triggered incident correlation, revision-to-commit mapping, and live GCP/Clerk verification remain pending. The existing single-account GitHub webhook handler remains available for the legacy setup. Personal mode blocks its legacy dashboard. Enrollment of a GCP project requires the administrator to grant the gateway impersonation access to the intended account. Multi-tenant deployment also requires a verified per-customer enrollment process and restricted gateway egress.

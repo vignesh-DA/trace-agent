@@ -14,7 +14,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 from psycopg.rows import dict_row
 
-from src.api import github
+from src.api import auth as clerk_auth
+from src.api import github, gcp, connector_routes
+from src.core.connections import DDL as CONNECTION_DDL
 from src.api.intake import DDL, attach
 from src.core.provider import connection
 from src.core.schemas import ID, ApprovalPackage, NormalizedAlert, Review
@@ -40,6 +42,8 @@ def gate(s):
 
 @asynccontextmanager
 async def lifespan(app):
+    if clerk_auth.enabled():
+        clerk_auth.verifier()
     if os.getenv("TRACE_REQUIRE_AUTH", "false").lower() != "false":
         keys = [os.getenv("TRACE_" + role + "_TOKEN", "") for role in ("INTAKE", "REVIEW", "READ")]
         if min(map(len, keys)) < 32 or len(set(keys)) != 3:
@@ -47,6 +51,11 @@ async def lifespan(app):
     connection()
     with db() as conn:
         conn.autocommit = True
+        conn.execute("ALTER TABLE incidents ADD COLUMN IF NOT EXISTS owner_user_id text")
+        conn.execute("CREATE INDEX IF NOT EXISTS incidents_owner ON incidents(owner_user_id,id)")
+        conn.execute("""CREATE TABLE IF NOT EXISTS user_profiles(
+            owner_user_id text PRIMARY KEY, created_at timestamptz NOT NULL DEFAULT now())""")
+        conn.execute(CONNECTION_DDL)
         conn.execute(DDL)
         conn.execute(github.DDL)
         dimensions = conn.execute(
@@ -90,14 +99,37 @@ async def lifespan(app):
 
 
 app = FastAPI(title="TRACE", lifespan=lifespan)
+for route in connector_routes.router.routes:
+    app.add_api_route(route.path, route.endpoint, methods=route.methods, status_code=route.status_code)
+
+
+@app.get("/health")
+def health():
+    return {"ready": True}
+for route in gcp.router.routes:
+    app.add_api_route(route.path, route.endpoint, methods=route.methods, status_code=route.status_code)
 BASE = "/api/v1/incidents"
 app.add_api_route(github.BASE, github.status, methods=["GET"])
 app.add_api_route(github.BASE + "/select", github.select_repo, methods=["POST"])
+app.add_api_route(github.BASE + "/dry-run", github.dry_run, methods=["POST"])
 app.add_api_route(github.HOOK, github.webhook, methods=["POST"])
 
 
 @app.middleware("http")
 async def authorize(request: Request, call_next):
+    if request.method == "POST" and request.url.path == BASE + "/intake" and request.headers.get("authorization","").lower().startswith("basic "):
+        from fastapi.security import HTTPBasic
+        from uuid import UUID
+        try:
+            credential = await HTTPBasic()(request)
+            return JSONResponse(await gcp.webhook(UUID(credential.username), request))
+        except (ValueError, HTTPException) as exc:
+            return JSONResponse({"detail":"Monitoring intake rejected"},status_code=getattr(exc,"status_code",401),
+                                headers={"WWW-Authenticate":"Basic"})
+    if request.method == "GET" and request.url.path == "/health":
+        return await call_next(request)
+    if clerk_auth.enabled():
+        return await clerk_auth.enforce_owner(request, call_next)
     if request.method == 'POST' and request.url.path == github.HOOK:
         return await call_next(request)
     if os.getenv("TRACE_REQUIRE_AUTH", "false").lower() != "false":
@@ -156,8 +188,8 @@ def dispatch_pending():
 
 
 @app.post(BASE + "/intake", status_code=202)
-def intake(alert: NormalizedAlert):
-    return attach(alert)
+def intake(alert: NormalizedAlert, request: Request):
+    return attach(alert, getattr(request.state, "owner", None))
 
 
 @app.post(BASE + "/{incident}", status_code=202)
@@ -173,11 +205,14 @@ def start(incident: ID, tasks: BackgroundTasks):
 
 
 @app.get(BASE)
-def listing():
+def listing(request: Request):
     with db() as c:
+        owner = getattr(request.state, "owner", None)
         return [
             {"id": i, "version": v, "status": st}
-            for i, v, st in c.execute("SELECT * FROM incidents ORDER BY id")
+            for i, v, st in c.execute(
+                "SELECT id,version,status FROM incidents WHERE owner_user_id IS NOT DISTINCT FROM %s ORDER BY id",
+                (owner,))
         ]
 
 

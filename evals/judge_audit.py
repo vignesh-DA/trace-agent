@@ -24,7 +24,9 @@ def test_registry():
     from src.sandbox.server import parse
 
     assert len(search()) == 7
-    assert all(r.methods <= {"GET", "HEAD"} for r in app.routes)
+    assert all(r.methods <= {"GET", "HEAD"} or
+               (r.path == "/gcp/verify/{connection_id}" and r.methods == {"POST"})
+               for r in app.routes)
     with pytest.raises(HTTPException):
         parse("open('/etc/passwd')")
 
@@ -63,9 +65,16 @@ def test_review_boundary():
     assert {r.path for r in app.routes if "POST" in r.methods} == {
         "/api/v1/github/webhook",
         "/api/v1/github/select",
+        "/api/v1/github/dry-run",
+        "/api/v1/connections/github/start",
+        "/api/v1/connections/github/callback",
+        "/api/v1/connections/github/verify",
         "/api/v1/incidents/intake",
         "/api/v1/incidents/{incident}",
         "/api/v1/incidents/{incident}/review",
+        "/api/v1/connections/gcp",
+        "/api/v1/connections/gcp/verify",
+        "/api/v1/webhooks/gcp/{connection_id}",
     }
 
 
