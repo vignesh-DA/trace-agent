@@ -1,0 +1,10 @@
+name: Verify TRACE delivery
+on:
+  push:
+    branches: [codex/verify-webhook-delivery]
+permissions: {}
+jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "TRACE delivery check"
