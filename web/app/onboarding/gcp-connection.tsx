@@ -25,7 +25,7 @@ export default function GcpConnection() {
     void refresh().catch(()=>setMessage("Could not load saved connections. Check TRACE and try again."))
     fetch("/api/v1/connections/gcp/projects",{cache:"no-store",signal:AbortSignal.timeout(20000)}).then(async r=>{
       if(r.ok) {const ids:string[]=await r.json(); setProjects(ids); setProject(ids[0] || ""); if(!ids.length)setMessage("No accessible projects.")}
-      else setMessage("Authorize Google Cloud to discover projects.")
+      else {const error=await r.json().catch(()=>({})); setMessage(error.detail || "Authorize Google Cloud to discover projects.")}
     }).catch(()=>setMessage("Project discovery unavailable."))
   }, [])
 

@@ -38,12 +38,13 @@ def verify_connection(data: CloudConnection):
     return gcp.verify_connection(data.model_dump())
 
 
-def provider_json(method, url, **options):
+def provider_json(method, url, *, provider="External provider", **options):
     try:
         with httpx.stream(method, url, timeout=12, follow_redirects=False, **options) as response:
             if response.status_code != 200:
-                raise HTTPException(403 if response.status_code in (401, 403) else 502,
-                                    "Provider access unavailable")
+                if response.status_code in (401, 403):
+                    raise HTTPException(403, f"{provider} authorization was denied. Check consent and permissions.")
+                raise HTTPException(502, f"{provider} request failed (HTTP {response.status_code}).")
             import json
             data = bytearray()
             for chunk in response.iter_bytes(16384):
@@ -52,7 +53,7 @@ def provider_json(method, url, **options):
                 data.extend(chunk)
             return json.loads(data)
     except (ValueError, httpx.HTTPError):
-        raise HTTPException(502, "Provider request failed") from None
+        raise HTTPException(502, f"{provider} is unavailable. Check the gateway network.") from None
 
 
 def google_token(owner):
@@ -60,7 +61,11 @@ def google_token(owner):
     if not key or not re.fullmatch(r"user_[A-Za-z0-9_-]+", owner):
         raise HTTPException(403, "Google authorization required")
     rows = provider_json("GET", f"https://api.clerk.com/v1/users/{owner}/oauth_access_tokens/google",
-                         headers={"Authorization": "Bearer " + key})
+                         headers={"Authorization": "Bearer " + key}, provider="Clerk Google token")
+    if isinstance(rows, dict):
+        rows = rows.get("data", [])
+    if not isinstance(rows, list):
+        raise HTTPException(502, "Clerk returned an unexpected Google token response.")
     tokens = [r["token"] for r in rows if READ_SCOPE in r.get("scopes", []) and r.get("token")]
     if len(tokens) != 1:
         raise HTTPException(403, "Authorize one Google account with cloud-platform.read-only")
@@ -74,7 +79,7 @@ def projects(data: Owner):
     page = {}
     for _ in range(50):
         body = provider_json("GET", "https://cloudresourcemanager.googleapis.com/v3/projects:search",
-                             headers=headers, params={"pageSize": 100, **page})
+                             headers=headers, params={"pageSize": 100, **page}, provider="Google project discovery")
         result.extend(p["projectId"] for p in body.get("projects", []) if p.get("state") == "ACTIVE")
         if not body.get("nextPageToken"):
             return sorted(set(result))

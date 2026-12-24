@@ -18,6 +18,24 @@ def test_google_discovery_uses_owner_and_read_scope(monkeypatch):
     assert call.call_args_list[1].kwargs["headers"]["Authorization"] == "Bearer provider-token"
 
 
+def test_google_token_accepts_paginated_clerk_response(monkeypatch):
+    monkeypatch.setenv("CLERK_SECRET_KEY", "test")
+    monkeypatch.setattr(control, "provider_json", MagicMock(return_value={
+        "data": [{"scopes": [control.READ_SCOPE], "token": "test-token"}], "total_count": 1
+    }))
+    assert control.google_token("user_alice") == "test-token"
+
+
+def test_google_token_rejects_missing_scope(monkeypatch):
+    monkeypatch.setenv("CLERK_SECRET_KEY", "test")
+    monkeypatch.setattr(control, "provider_json", MagicMock(return_value=[
+        {"scopes": ["openid"], "token": "test-token"}
+    ]))
+    with pytest.raises(HTTPException) as error:
+        control.google_token("user_alice")
+    assert error.value.status_code == 403
+
+
 @pytest.mark.parametrize("account,expected", [(7,True),(8,False)])
 def test_private_github_installation_owner(monkeypatch,account,expected):
     for name in ("CLIENT_ID","CLIENT_SECRET","SLUG"):
