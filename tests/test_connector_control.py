@@ -34,6 +34,39 @@ def test_google_token_rejects_missing_scope(monkeypatch):
     with pytest.raises(HTTPException) as error:
         control.google_token("user_alice")
     assert error.value.status_code == 403
+    assert error.value.detail == {"reason": "MISSING_GCP_SCOPE", "granted_scopes": ["openid"]}
+
+
+def test_google_discovery_error_is_sanitized(monkeypatch, caplog):
+    import json
+    response = MagicMock()
+    response.status_code = 403
+    response.iter_bytes.return_value = [json.dumps({"error": {
+        "status": "PERMISSION_DENIED", "message": "Service disabled token-value",
+        "details": [{"reason": "SERVICE_DISABLED", "metadata": {"secret": "hidden"}}]
+    }}).encode()]
+    stream = MagicMock()
+    stream.__enter__.return_value = response
+    monkeypatch.setattr(control.httpx, "stream", MagicMock(return_value=stream))
+    with pytest.raises(HTTPException) as error:
+        control.provider_json("GET", "https://cloudresourcemanager.googleapis.com/v3/projects:search",
+                              headers={"Authorization": "Bearer token-value"}, provider="Google project discovery")
+    assert error.value.detail["reasons"] == ["SERVICE_DISABLED"]
+    assert error.value.detail["http_status"] == 403
+    assert "token-value" not in str(error.value.detail) + caplog.text
+    assert "hidden" not in str(error.value.detail) + caplog.text
+
+
+def test_connector_rpc_preserves_discovery_details(monkeypatch):
+    from src.api import connector_rpc
+    response = MagicMock(status_code=403)
+    response.json.return_value = {"detail": {"reason": "MISSING_GCP_SCOPE", "granted_scopes": ["openid"]}}
+    client = MagicMock()
+    client.__enter__.return_value.post.return_value = response
+    monkeypatch.setattr(connector_rpc.httpx, "Client", MagicMock(return_value=client))
+    with pytest.raises(HTTPException) as error:
+        connector_rpc.request("gcp/projects", owner="user_test")
+    assert error.value.detail == {"reason": "MISSING_GCP_SCOPE", "granted_scopes": ["openid"]}
 
 
 @pytest.mark.parametrize("account,expected", [(7,True),(8,False)])

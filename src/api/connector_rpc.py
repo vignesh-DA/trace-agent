@@ -12,7 +12,10 @@ def request(operation, **payload):
                     detail = response.json().get("detail")
                 except (ValueError, AttributeError):
                     detail = None
-                if not isinstance(detail, str) or len(detail) > 200:
+                if isinstance(detail, dict) and operation == "gcp/projects":
+                    allowed = {"reason", "granted_scopes", "http_status", "status", "message", "reasons"}
+                    detail = {key: value for key, value in detail.items() if key in allowed}
+                elif not isinstance(detail, str) or len(detail) > 200:
                     detail = "Connector verification unavailable"
                 raise HTTPException(response.status_code, detail)
             return response.json()

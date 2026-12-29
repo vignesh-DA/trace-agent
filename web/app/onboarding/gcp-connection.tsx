@@ -13,6 +13,7 @@ export default function GcpConnection() {
   const [connections, setConnections] = useState<Connection[]>([])
   const [secret, setSecret] = useState<{connection_id:string, webhook_username:string, webhook_password:string}>()
   const [message, setMessage] = useState("")
+  const [discoveryDetail, setDiscoveryDetail] = useState("")
   const [origin, setOrigin] = useState("")
 
   async function refresh() {
@@ -25,7 +26,13 @@ export default function GcpConnection() {
     void refresh().catch(()=>setMessage("Could not load saved connections. Check TRACE and try again."))
     fetch("/api/v1/connections/gcp/projects",{cache:"no-store",signal:AbortSignal.timeout(20000)}).then(async r=>{
       if(r.ok) {const ids:string[]=await r.json(); setProjects(ids); setProject(ids[0] || ""); if(!ids.length)setMessage("No accessible projects.")}
-      else {const error=await r.json().catch(()=>({})); setMessage(error.detail || "Authorize Google Cloud to discover projects.")}
+      else {
+        const error=await r.json().catch(()=>({}))
+        if (error.detail && typeof error.detail === "object") {
+          setMessage(error.detail.reason === "MISSING_GCP_SCOPE" ? "Google Cloud permission is missing. Select Authorize Google Cloud." : "Google project discovery failed.")
+          setDiscoveryDetail(JSON.stringify(error.detail))
+        } else setMessage(error.detail || "Authorize Google Cloud to discover projects.")
+      }
     }).catch(()=>setMessage("Project discovery unavailable."))
   }, [])
 
@@ -76,6 +83,7 @@ export default function GcpConnection() {
       <p>Username {secret.webhook_username}</p><p>Password <code>{secret.webhook_password}</code></p>
       <button onClick={()=>setSecret(undefined)}>Dismiss</button></div>}
     {message && <p role="status">{message}</p>}
+    {discoveryDetail && <p>{discoveryDetail}</p>}
     {connections.map(c=><div key={c.id} className="line"><b>{c.project_id}</b> · {c.region} · {c.status}
       <button onClick={()=>verify(c.id)}>Re-verify</button>{c.last_error && <p>{c.last_error}</p>}
       {Object.entries(c.checks || {}).map(([label,value])=><p key={label}>{label} · {value}</p>)}</div>)}

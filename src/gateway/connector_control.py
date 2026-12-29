@@ -1,6 +1,8 @@
 """Management operations on the API-only Unix socket."""
 import os
 import re
+import json
+import logging
 
 import httpx
 from fastapi import FastAPI, HTTPException
@@ -8,9 +10,11 @@ from pydantic import BaseModel, Field, PositiveInt, SecretStr
 
 from src.gateway.github_readonly import inspect_repository
 from src.gateway import gcp
+from src.security.gateway_guards import redact
 
 control = FastAPI(docs_url=None, openapi_url=None)
 READ_SCOPE = "https://www.googleapis.com/auth/cloud-platform.read-only"
+logger = logging.getLogger(__name__)
 
 
 class Owner(BaseModel):
@@ -42,10 +46,36 @@ def provider_json(method, url, *, provider="External provider", **options):
     try:
         with httpx.stream(method, url, timeout=12, follow_redirects=False, **options) as response:
             if response.status_code != 200:
+                if provider == "Google project discovery":
+                    raw = bytearray()
+                    for chunk in response.iter_bytes(16384):
+                        if len(raw) + len(chunk) > 65536:
+                            break
+                        raw.extend(chunk)
+                    try:
+                        payload = json.loads(raw)
+                        error = payload.get("error", {})
+                        if not isinstance(error, dict):
+                            error = {}
+                    except (ValueError, AttributeError):
+                        error = {}
+                    authorization = options.get("headers", {}).get("Authorization", "")
+                    token = authorization.removeprefix("Bearer ")
+                    def safe(value):
+                        if not isinstance(value, str):
+                            return ""
+                        if token:
+                            value = value.replace(token, "[REDACTED]")
+                        return redact(value)[:500].replace("\n", " ").replace("\r", " ")
+                    details = error.get("details", [])
+                    reasons = [safe(item.get("reason")) for item in details[:20] if isinstance(item, dict)] if isinstance(details, list) else []
+                    detail = {"http_status": response.status_code, "status": safe(error.get("status")),
+                              "message": safe(error.get("message")), "reasons": [reason for reason in reasons if reason]}
+                    logger.warning("Google project discovery error: %s", detail)
+                    raise HTTPException(response.status_code, detail)
                 if response.status_code in (401, 403):
                     raise HTTPException(403, f"{provider} authorization was denied. Check consent and permissions.")
                 raise HTTPException(502, f"{provider} request failed (HTTP {response.status_code}).")
-            import json
             data = bytearray()
             for chunk in response.iter_bytes(16384):
                 if len(data) + len(chunk) > 1048576:
@@ -66,6 +96,11 @@ def google_token(owner):
         rows = rows.get("data", [])
     if not isinstance(rows, list):
         raise HTTPException(502, "Clerk returned an unexpected Google token response.")
+    scopes = sorted({scope for row in rows if isinstance(row, dict) for scope in row.get("scopes", [])
+                     if isinstance(scope, str) and re.fullmatch(r"[A-Za-z0-9:/._-]{1,200}", scope)})
+    logger.info("Google OAuth granted scopes: %s", scopes)
+    if READ_SCOPE not in scopes:
+        raise HTTPException(403, {"reason": "MISSING_GCP_SCOPE", "granted_scopes": scopes})
     tokens = [r["token"] for r in rows if READ_SCOPE in r.get("scopes", []) and r.get("token")]
     if len(tokens) != 1:
         raise HTTPException(403, "Authorize one Google account with cloud-platform.read-only")
